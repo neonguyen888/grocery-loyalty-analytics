@@ -57,7 +57,10 @@ def main(data_dir: Path) -> None:
     with psycopg.connect() as con:
         con.execute("create schema if not exists raw")
         for table in TABLES:
-            print(f"raw.{table}: {load(con, next(data_dir.glob(f'{table}.csv*')), table):,} rows", flush=True)
+            path = next(data_dir.glob(f"{table}.csv*"), None)
+            if path is None:
+                raise SystemExit(f"missing {table}.csv(.gz) in {data_dir}; run src/fetch_data.py first")
+            print(f"raw.{table}: {load(con, path, table):,} rows", flush=True)
 
 
 if __name__ == "__main__":
