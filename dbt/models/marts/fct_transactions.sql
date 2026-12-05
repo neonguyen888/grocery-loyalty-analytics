@@ -18,6 +18,7 @@ select
     sum(line_amount_paid_with_points) as paid_with_points
 from {{ ref('stg_purchases') }}
 {% if is_incremental() %}
+-- shortcut: late receipts older than the newest loaded one are skipped; switch to a load-date filter when Airflow replays days
 where purchased_at > (select max(purchased_at) from {{ this }})
 {% endif %}
 -- receipt-level fields go in the group by: if one ever differs between lines,
