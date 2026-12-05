@@ -12,7 +12,7 @@ Yes. The SMS was split 50/50 and the two groups looked the same before the send,
 - 99,981 clients got the SMS and 100,058 did not. A sample ratio mismatch test against an even split gives p = 0.863.
 - On age, card tenure, days since last purchase, number of receipts, total spend and average receipt, every standardised mean difference between the groups is under 0.01. The usual bar for balance is 0.1.
 - There are 8,045,229 receipts from 21 November 2018 to 18 March 2019. The receipt total is never missing or negative (median 282; the source does not state the currency).
-- 63.65% of texted clients bought afterwards, against 60.33% of the rest. The test with confidence intervals comes in week 4.
+- 63.65% of texted clients bought afterwards, against 60.33% of the rest. This is the raw difference, before any significance test.
 
 Full results, including what is still unknown: [reports/week0_data_check.md](reports/week0_data_check.md).
 
@@ -48,16 +48,6 @@ X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt stagi
 | `mart_experiment` | client in the SMS experiment, with behaviour from before the send | 200,039 |
 
 22 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables and that no experiment client is dropped by a join. 7 pytest tests cover the sample ratio and balance calculations. GitHub Actions runs pytest and dbt on every push against a small made-up fixture, then runs dbt a second time to check that the incremental model adds no duplicate rows.
-
-## Roadmap
-
-| Weeks | Step | Status |
-|---|---|---|
-| 0 | Download, verify checksums, check the experiment and the money columns | Done |
-| 1 to 2 | dbt models on PostgreSQL, tests, CI | Done |
-| 2 to 3 | Snowflake as the warehouse, Airflow replaying the purchases one day at a time | Next |
-| 3 to 5 | Questions 1 to 5: segments, retention, A/B test, uplift model, profit under a budget | |
-| 6 | Power BI dashboard, report, one-page memo | |
 
 ## Data
 
