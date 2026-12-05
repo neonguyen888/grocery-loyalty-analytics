@@ -15,5 +15,7 @@ def smd(a, b) -> float:
     """Standardised mean difference. |SMD| < 0.1 is the usual bar for 'balanced'."""
     a = [x for x in a if x == x]  # drop NaN
     b = [x for x in b if x == x]
+    if len(a) < 2 or len(b) < 2:
+        return math.nan
     pooled_sd = math.sqrt((statistics.variance(a) + statistics.variance(b)) / 2)
     return 0.0 if pooled_sd == 0 else (statistics.fmean(a) - statistics.fmean(b)) / pooled_sd

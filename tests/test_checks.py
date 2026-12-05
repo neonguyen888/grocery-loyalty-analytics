@@ -29,3 +29,7 @@ def test_smd_by_hand():
 
 def test_smd_ignores_missing_values():
     assert smd([1, 2, 3, math.nan], [1, 2, 3]) == 0
+
+
+def test_smd_is_nan_when_a_group_has_under_two_values():
+    assert math.isnan(smd([1.0], [1, 2, 3]))
