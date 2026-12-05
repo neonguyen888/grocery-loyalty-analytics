@@ -42,7 +42,8 @@ def load(con: psycopg.Connection, path: Path, table: str) -> int:
         header = f.readline().strip().split(",")
         if header != list(cols):
             raise ValueError(f"{path.name}: unexpected header {header}")
-        con.execute(f"drop table if exists raw.{table}")
+        # cascade drops the dbt staging views on top; the next dbt build recreates them
+        con.execute(f"drop table if exists raw.{table} cascade")
         con.execute(f"create table raw.{table} ({', '.join(f'{c} {t}' for c, t in cols.items())})")
         with con.cursor().copy(f"copy raw.{table} from stdin with (format csv)") as copy:
             while chunk := f.read(1 << 20):

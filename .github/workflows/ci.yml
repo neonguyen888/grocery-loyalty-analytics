@@ -28,7 +28,8 @@ jobs:
       # The real data is not committed; a small made-up fixture runs through the same pipeline.
       - run: python src/load_postgres.py tests/fixtures
       - run: dbt build --project-dir dbt --profiles-dir dbt
-      - name: Second run adds no rows (incremental is idempotent)
+      - name: Reload and rebuild add no rows (incremental is idempotent)
         run: |
+          python src/load_postgres.py tests/fixtures   # reload on top of existing views
           dbt build --project-dir dbt --profiles-dir dbt
           test "$(psql -tAc 'select count(*) from marts.fct_transactions')" = 6
