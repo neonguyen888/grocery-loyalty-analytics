@@ -4,7 +4,7 @@ models:
   - name: fct_transactions
     description: One row per receipt.
     columns:
-      - name: transaction_id
+      - name: receipt_id
         tests: [unique, not_null]
       - name: client_id
         tests:

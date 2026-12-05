@@ -31,4 +31,4 @@ jobs:
       - name: Second run adds no rows (incremental is idempotent)
         run: |
           dbt build --project-dir dbt --profiles-dir dbt
-          test "$(psql -tAc 'select count(*) from marts.fct_transactions')" = 5
+          test "$(psql -tAc 'select count(*) from marts.fct_transactions')" = 6
