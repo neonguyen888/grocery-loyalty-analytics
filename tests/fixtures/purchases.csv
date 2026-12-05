@@ -1,0 +1,8 @@
+client_id,transaction_id,transaction_datetime,regular_points_received,express_points_received,regular_points_spent,express_points_spent,purchase_sum,store_id,product_id,product_quantity,trn_sum_from_iss,trn_sum_from_red
+c1,t1,2018-12-01 07:12:45,10.0,0.0,0.0,0.0,145.0,s1,p1,2.0,80.0,
+c1,t1,2018-12-01 07:12:45,10.0,0.0,0.0,0.0,145.0,s1,p2,1.0,65.0,
+c1,t2,2019-01-15 18:00:00,5.0,0.0,-20.0,0.0,99.0,s2,p1,1.0,99.0,20.0
+c2,t3,2018-12-20 12:00:00,1.0,0.0,0.0,0.0,40.0,s1,p3,1.0,40.0,
+c3,t4,2019-02-10 09:00:00,3.0,2.0,0.0,0.0,300.0,s3,p2,3.0,195.0,
+c3,t4,2019-02-10 09:00:00,3.0,2.0,0.0,0.0,300.0,s3,p4,1.0,105.0,
+c4,t5,2019-03-18 20:00:00,0.0,0.0,0.0,0.0,55.5,s2,p5,1.0,55.5,

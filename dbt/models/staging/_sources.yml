@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw
+    description: X5 RetailHero files, loaded as-is by src/load_postgres.py.
+    tables:
+      - name: clients
+      - name: uplift_train
+      - name: purchases

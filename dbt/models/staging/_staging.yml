@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_clients
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+      - name: gender
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'M', 'U']
+  - name: stg_uplift_train
+    columns:
+      - name: client_id
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_clients')
+                field: client_id
+      - name: is_treated
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: purchased_after
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+  - name: stg_purchases
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: client_id
+        tests: [not_null]
+      - name: purchased_at
+        tests: [not_null]

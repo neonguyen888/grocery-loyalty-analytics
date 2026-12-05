@@ -1,0 +1,22 @@
+-- One row per receipt. Incremental so a daily replay only processes new days.
+{{ config(materialized='incremental', unique_key='transaction_id', incremental_strategy='delete+insert') }}
+
+select
+    transaction_id,
+    client_id,
+    store_id,
+    purchased_at,
+    receipt_amount,
+    points_received,
+    points_spent,
+    count(*)                          as product_lines,
+    sum(quantity)                     as items,
+    sum(line_amount)                  as lines_amount,
+    sum(line_amount_paid_with_points) as paid_with_points
+from {{ ref('stg_purchases') }}
+{% if is_incremental() %}
+where purchased_at > (select max(purchased_at) from {{ this }})
+{% endif %}
+-- receipt-level fields go in the group by: if one ever differs between lines,
+-- the unique test on transaction_id fails instead of silently picking one
+group by 1, 2, 3, 4, 5, 6, 7

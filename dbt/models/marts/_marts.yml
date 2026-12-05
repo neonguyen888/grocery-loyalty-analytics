@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: fct_transactions
+    description: One row per receipt.
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: client_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: client_id
+  - name: dim_client
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+  - name: mart_experiment
+    description: One row per client in the SMS experiment, behaviour measured before the send.
+    columns:
+      - name: client_id
+        tests: [unique, not_null]

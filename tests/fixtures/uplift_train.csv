@@ -1,0 +1,5 @@
+client_id,treatment_flg,target
+c1,1,1
+c2,0,0
+c3,1,0
+c4,0,1

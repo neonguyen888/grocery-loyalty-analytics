@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/raw/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+.DS_Store
+# personal planning notes (Vietnamese), not part of the public repo
+PROJECT_PLAN.md
+dbt/.user.yml
