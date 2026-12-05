@@ -31,7 +31,10 @@ def main() -> None:
         money = q(con, """select count(*) as receipts,
                                  count(*) filter (where receipt_amount < 0) as negative,
                                  count(*) filter (where receipt_amount is null) as missing,
-                                 count(*) filter (where abs(receipt_amount - lines_amount) > 0.01) as lines_dont_add_up,
+                                 count(*) filter (where abs(receipt_amount - lines_amount) > 0.01 * receipt_amount) as lines_off_1pct,
+                                 count(*) filter (where abs(receipt_amount - lines_amount) > 0.01 * receipt_amount
+                                                    and abs(receipt_amount - lines_amount) <= 1) as off_by_one_unit,
+                                 sum(lines_amount) / sum(receipt_amount) as lines_share,
                                  percentile_cont(0.5) within group (order by receipt_amount) as median_receipt
                           from marts.fct_transactions""")
         bad_age = con.execute("select count(*) from raw.clients where age not between 14 and 100").fetchone()[0]
@@ -46,7 +49,7 @@ def main() -> None:
         "smd": [smd(t[f].astype(float).tolist(), c[f].astype(float).tolist()) for f in BALANCE_FEATURES],
     })
     m = money.iloc[0].to_dict()
-    m = {k: (int(v) if k != "median_receipt" else float(v)) for k, v in m.items()}
+    m = {k: (float(v) if k in ("median_receipt", "lines_share") else int(v)) for k, v in m.items()}
     s = span.iloc[0]
 
     lines = [
@@ -69,8 +72,10 @@ def main() -> None:
         "",
         f"- Receipts: {m['receipts']:,}. Median receipt: {m['median_receipt']:,.2f} (currency not stated in the docs, presumably roubles).",
         f"- Negative receipt amounts: {m['negative']:,}. Missing amounts: {m['missing']:,}.",
-        f"- Receipts whose product lines do not add up to the receipt total: {m['lines_dont_add_up']:,} "
-        f"({m['lines_dont_add_up'] / m['receipts']:.1%}).",
+        f"- Product lines add up to {m['lines_share']:.1%} of receipt totals overall. "
+        f"{m['lines_off_1pct']:,} receipts ({m['lines_off_1pct'] / m['receipts']:.1%}) are off by more than 1%; "
+        f"{m['off_by_one_unit'] / m['lines_off_1pct']:.0%} of those by one unit or less. "
+        "Spend is measured with the receipt total (`purchase_sum`), which is never missing or negative.",
         f"- Clients with an impossible age (outside 14-100), set to unknown in staging: {bad_age:,}.",
         "",
         "## Was the SMS sent at random?",
