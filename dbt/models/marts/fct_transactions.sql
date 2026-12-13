@@ -17,8 +17,11 @@ select
     sum(line_amount)                  as lines_amount,
     sum(line_amount_paid_with_points) as paid_with_points
 from {{ ref('stg_purchases') }}
-{% if is_incremental() %}
--- shortcut: late receipts older than the newest loaded one are skipped; switch to a load-date filter when Airflow replays days
+{% if is_incremental() and var('day', none) %}
+-- Airflow passes the day it loaded, so a rerun or backfill of any day replaces just that day
+where purchased_at >= '{{ var("day") }}'::date and purchased_at < '{{ var("day") }}'::date + 1
+{% elif is_incremental() %}
+-- shortcut: without a day, only receipts newer than the newest loaded one are added; pass --vars day to backfill
 where purchased_at > (select max(purchased_at) from {{ this }})
 {% endif %}
 -- receipt-level fields go in the group by: if one ever differs between lines,
