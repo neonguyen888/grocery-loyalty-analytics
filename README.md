@@ -1,10 +1,11 @@
 # Grocery Loyalty Analytics | Stop Paying Customers Who'd Buy Anyway
 
-**Neo Nguyen** · PostgreSQL · dbt · Python · Power BI (planned)
+**Neo Nguyen** · PostgreSQL · dbt · Airflow · Python · Power BI (planned)
 
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) [![ci](https://github.com/neonguyen888/grocery-loyalty-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/neonguyen888/grocery-loyalty-analytics/actions/workflows/ci.yml)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white) ![Airflow](https://img.shields.io/badge/Airflow-017CEE?logo=apacheairflow&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) [![ci](https://github.com/neonguyen888/grocery-loyalty-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/neonguyen888/grocery-loyalty-analytics/actions/workflows/ci.yml)
 
 A grocery chain texts a promotion to its loyalty members. Some of them would have shopped anyway, and the discount on their basket is money the chain gives away. This project finds which members the SMS changes, and how much more profit a targeted send list makes than texting everyone on the same budget.
+
 ## Week 0: can this data answer the question?
 
 Yes. The SMS was split 50/50 and the two groups looked the same before the send, so the campaign can be read as a randomised experiment.
@@ -42,12 +43,30 @@ X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt stagi
 
 | dbt model | One row per | Rows |
 |---|---|---|
-| `fct_transactions` | receipt (incremental, for a daily replay later) | 8,045,229 |
+| `fct_transactions` | receipt, built one day at a time | 8,045,229 |
 | `fct_client_month` | client and month | 1,622,222 |
 | `dim_client` | loyalty member | 400,162 |
 | `mart_experiment` | client in the SMS experiment, with behaviour from before the send | 200,039 |
 
-22 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables and that no experiment client is dropped by a join. 7 pytest tests cover the sample ratio and balance calculations. GitHub Actions runs pytest and dbt on every push against a small made-up fixture, then runs dbt a second time to check that the incremental model adds no duplicate rows.
+### Daily pipeline in Airflow
+
+The X5 file is a fixed snapshot, so an Airflow DAG replays it as if each day's purchases arrived overnight. Each run covers one day from 21 November 2018 to 18 March 2019:
+
+```
+load_day ─► check_day ─► dbt_build
+```
+
+- `load_day` copies that day's purchase lines into `raw.purchases`. It replaces the day, so a rerun never doubles it.
+- `check_day` counts the day again in `raw` and stops the run if the count differs from what was loaded.
+- `dbt_build` builds `fct_transactions` for that day only, rebuilds the tables downstream and runs their tests.
+
+Because each run names its day, rerunning or backfilling an old day replaces exactly that day. Runs go one at a time, in date order.
+
+On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replayed tables match the one-shot build exactly: same 8,045,229 receipts, same totals, and the week 0 report regenerates with no changes.
+
+### Tests
+
+22 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables and that no experiment client is dropped by a join. 13 pytest tests cover the sample ratio and balance calculations and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
 
 ## Data
 
@@ -61,6 +80,11 @@ src/
   load_postgres.py  load them into the raw schema with COPY, after checking each header
   checks.py         sample ratio mismatch and standardised mean difference
   week0_checks.py   writes reports/week0_data_check.md
+  replay.py         sets up the daily replay and loads one day
+airflow/
+  dags/             grocery_replay: load_day, check_day, dbt_build
+  tests/            DAG test
+  run_local.sh      starts Airflow on this machine, no Docker
 dbt/
   models/staging/   one view per raw file: renamed columns, impossible ages removed
   models/marts/     receipts, client-months, clients, the experiment table
@@ -80,6 +104,18 @@ python3.12 -m venv .venv
 ```
 
 The script downloads 620 MB, loads 45.8M rows, builds and tests the dbt models, runs pytest and rewrites the week 0 report. On my laptop, loading took about a minute and the dbt build about two.
+
+To run the daily pipeline instead, Airflow goes in its own environment so its dependencies do not clash with dbt's:
+
+```bash
+python3.12 -m venv .venv-airflow
+.venv-airflow/bin/pip install -r airflow/requirements.txt --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
+.venv/bin/python src/replay.py setup
+.venv/bin/dbt build --full-refresh --project-dir dbt --profiles-dir dbt
+./airflow/run_local.sh
+```
+
+Then turn on `grocery_replay` at http://localhost:8080 and it works through the 118 days in order.
 
 ## Licence
 

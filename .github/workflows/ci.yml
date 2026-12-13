@@ -33,3 +33,24 @@ jobs:
           python src/load_postgres.py tests/fixtures   # reload on top of existing views
           dbt build --project-dir dbt --profiles-dir dbt
           test "$(psql -tAc 'select count(*) from marts.fct_transactions')" = 6
+      - name: Replay days one at a time, rerun one, backfill an older one
+        run: |
+          python src/replay.py setup
+          dbt build --full-refresh --project-dir dbt --profiles-dir dbt
+          for d in 2019-01-15 2019-02-10 2019-02-10 2018-12-01; do
+            python src/replay.py load $d
+            dbt build --select fct_transactions+ --vars "{day: $d}" --project-dir dbt --profiles-dir dbt
+          done
+          test "$(psql -tAc 'select count(*) from marts.fct_transactions')" = 3
+
+  dag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r airflow/requirements.txt --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
+      - run: pytest -q airflow/tests
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "false"
