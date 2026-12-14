@@ -1,8 +1,9 @@
 import math
+import statistics
 
 import pytest
 
-from checks import smd, srm_pvalue
+from checks import cuped, diff_ci, smd, srm_pvalue
 
 
 def test_srm_balanced_split_passes():
@@ -33,3 +34,26 @@ def test_smd_ignores_missing_values():
 
 def test_smd_is_nan_when_a_group_has_under_two_values():
     assert math.isnan(smd([1.0], [1, 2, 3]))
+
+
+def test_diff_ci_by_hand():
+    # means 0.6 and 0.5; SE with sample variances = sqrt(.2424/100 + .2525/100) = 0.0704
+    t = [1] * 60 + [0] * 40
+    c = [1] * 50 + [0] * 50
+    r = diff_ci(t, c)
+    assert r["diff"] == pytest.approx(0.1)
+    assert r["low"] == pytest.approx(0.1 - 1.96 * 0.07, abs=1e-3)
+    assert r["high"] == pytest.approx(0.1 + 1.96 * 0.07, abs=1e-3)
+    assert r["p"] == pytest.approx(0.155, abs=1e-3)  # z = 0.1/0.0704 = 1.42
+
+
+def test_cuped_keeps_the_mean_and_cuts_variance():
+    x = [1, 2, 3, 4, 5, 6]
+    y = [1.1, 2.0, 3.2, 3.9, 5.1, 6.0]  # y tracks x closely
+    adj = cuped(y, x)
+    assert sum(adj) / 6 == pytest.approx(sum(y) / 6)
+    assert statistics.variance(adj) < 0.1 * statistics.variance(y)
+
+
+def test_cuped_leaves_y_alone_when_x_is_constant():
+    assert list(cuped([1, 0, 1], [5, 5, 5])) == [1, 0, 1]
