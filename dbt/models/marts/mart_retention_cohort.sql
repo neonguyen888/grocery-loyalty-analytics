@@ -8,7 +8,7 @@ activity as (
     select distinct t.client_id, (t.purchased_at::date - f.day) / 28 as period
     from {{ ref('fct_transactions') }} t
     cross join first_day f
-    -- 4 full periods; the days after them would make a short, unfair last period
+    -- 4 full periods; the 6 leftover days would make a short last period
     where t.purchased_at::date < f.day + 4 * 28
 ),
 

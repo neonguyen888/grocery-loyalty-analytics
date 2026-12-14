@@ -13,7 +13,7 @@ The SMS raised the purchase rate, and it did the least for the clients a "text o
 - Texted clients bought at 63.65% against 60.33%, a lift of 3.32 points (95% CI 2.90 to 3.75). CUPED, with each client's visits before the send as the covariate, gives 3.20 points and an interval 6.6% narrower. On average, 30 texts produce one extra purchasing client.
 - 86.7% of Champions, the top RFM segment, bought without the SMS, and it added 1.68 points for them. Hibernating clients gained 4.52 points, 2.7 times as much, and the two confidence intervals do not overlap.
 - The top 20% of clients by spend bring 50.6% of it. Champions are 28.9% of clients and 49.1% of spend.
-- 5.6% of clients have gone longer without a visit than 95% of normal gaps between visits (17 days). Retention by card-issue cohort falls to about 90% and climbs back to about 99% in the last 28 days, while weekly shoppers rise toward the end of the data. That fits a sample drawn from clients eligible for the SMS, so these numbers describe active clients and are not a churn rate for the whole loyalty base.
+- 5.6% of clients have gone longer without a visit than 95% of the gaps between visits, pooled across all clients (17 days). Retention by card-issue cohort falls to about 90% and climbs back to about 99% in the last 28 days, while weekly shoppers rise toward the end of the data. That fits a sample drawn from clients eligible for the SMS, so these numbers describe active clients and are not a churn rate for the whole loyalty base.
 
 Full tables: [reports/q1_q3_findings.md](reports/q1_q3_findings.md).
 
@@ -24,7 +24,6 @@ Yes. The SMS was split 50/50 and the two groups looked the same before the send,
 - 99,981 clients got the SMS and 100,058 did not. A sample ratio mismatch test against an even split gives p = 0.863.
 - On age, card tenure, days since last purchase, number of receipts, total spend and average receipt, every standardised mean difference between the groups is under 0.01. The usual bar for balance is 0.1.
 - There are 8,045,229 receipts from 21 November 2018 to 18 March 2019. The receipt total is never missing or negative (median 282; the source does not state the currency).
-- 63.65% of texted clients bought afterwards, against 60.33% of the rest. This is the raw difference, before any significance test.
 
 Full results, including what is still unknown: [reports/week0_data_check.md](reports/week0_data_check.md).
 

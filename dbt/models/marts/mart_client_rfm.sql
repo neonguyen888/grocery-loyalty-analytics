@@ -36,6 +36,7 @@ scored as (
 
 select
     s.*,
+    l.days                  as lapse_after_days,
     s.recency_days > l.days as is_lapsing,
     case
         when r_score >= 4 and f_score >= 4 then 'Champions'

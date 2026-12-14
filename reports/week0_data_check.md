@@ -40,7 +40,7 @@ Gender share female: treated 36.9%, control 36.8%. Ever redeemed points: treated
 
 ## Outcome, first look
 
-Purchase rate after the SMS: treated 63.65%, control 60.33%. The proper test with confidence intervals comes in week 4.
+Purchase rate after the SMS: treated 63.65%, control 60.33%. Q3 in `reports/q1_q3_findings.md` tests the difference properly.
 
 ## Still unknown
 

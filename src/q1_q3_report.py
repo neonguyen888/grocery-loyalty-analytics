@@ -26,28 +26,28 @@ def main() -> None:
     with psycopg.connect() as con:
         seg = q(con, """select segment, count(*) as clients, sum(monetary) as spend,
                                avg(recency_days) as recency, avg(frequency) as visits,
-                               avg(is_lapsing::int) as lapsing
+                               avg(is_lapsing::int) as lapsing, sum(is_lapsing::int) as lapsing_clients
                         from marts.mart_client_rfm group by 1 order by spend desc""")
         quintiles = q(con, """select q as quintile, sum(monetary) as spend
                               from (select monetary, ntile(5) over (order by monetary desc) as q
                                     from marts.mart_client_rfm) s group by 1 order by 1""")
-        lapse_days = con.execute("""select percentile_cont(0.95) within group (order by gap) from (
-                                      select purchased_at::date - lag(purchased_at::date)
-                                             over (partition by client_id order by purchased_at) as gap
-                                      from marts.fct_transactions) g where gap is not null""").fetchone()[0]
+        lapse_days = con.execute("select max(lapse_after_days) from marts.mart_client_rfm").fetchone()[0]
+        days = con.execute("select count(distinct purchased_at::date) from marts.fct_transactions").fetchone()[0]
+        # the last week of the data is short, so only full weeks are compared
         weekly = q(con, """select (purchased_at::date - (select min(purchased_at)::date from marts.fct_transactions)) / 7
                                   as week, count(distinct client_id) as clients
-                           from marts.fct_transactions group by 1 order by 1""").set_index("week").clients
+                           from marts.fct_transactions group by 1
+                           having count(distinct purchased_at::date) = 7 order by 1""").set_index("week").clients
         cohorts = q(con, "select * from marts.mart_retention_cohort order by 1, 2")
         new_cards = con.execute("""select count(*) from marts.dim_client
                                    where card_issued_at >= (select min(purchased_at)::date from marts.fct_transactions)
                                 """).fetchone()[0]
         exp = q(con, """select e.is_treated, e.purchased_after::float as y, e.receipts::float as x, r.segment
-                        from marts.mart_experiment e join marts.mart_client_rfm r using (client_id)""")
+                        from marts.mart_experiment e left join marts.mart_client_rfm r using (client_id)""")
 
     # Q1
     total = float(seg.spend.sum())
-    seg_out = seg.assign(
+    seg_out = seg.drop(columns="lapsing_clients").assign(
         clients=lambda d: [f"{c:,} ({pct(c / d.clients.sum())})" for c in d.clients],
         spend=[pct(float(s) / total) for s in seg.spend],
         recency=[f"{float(r):.1f}" for r in seg.recency],
@@ -66,9 +66,11 @@ def main() -> None:
     for name, g in exp.groupby("segment"):
         r = diff_ci(g.y[g.is_treated == 1], g.y[g.is_treated == 0])
         by_seg.append((name, f"{len(g):,}", pct(g.y[g.is_treated == 0].mean()), pct(g.y[g.is_treated == 1].mean()),
-                       f"{100 * r['diff']:+.2f} pts", f"{100 * r['low']:+.2f} to {100 * r['high']:+.2f}", r["diff"]))
-    by_seg.sort(key=lambda r: -r[-1])
-    champ, hib = (next(r for r in by_seg if r[0] == n) for n in ("Champions", "Hibernating"))
+                       f"{100 * r['diff']:+.2f} pts", f"{100 * r['low']:+.2f} to {100 * r['high']:+.2f}", r))
+    by_seg.sort(key=lambda row: -row[-1]["diff"])
+    champ, hib = (next(row for row in by_seg if row[0] == n) for n in ("Champions", "Hibernating"))
+    overlap = champ[-1]["high"] >= hib[-1]["low"]
+    lapsing = int(seg.lapsing_clients.sum())
 
     lines = [
         "# Q1-Q3 findings",
@@ -78,7 +80,7 @@ def main() -> None:
         "## Q1: who brings the money?",
         "",
         f"The top 20% of clients by spend bring {pct(top20)} of all spend; the bottom 20% bring "
-        f"{pct(float(quintiles.spend.iloc[-1]) / total)}. Spend here is the 118 days of history, not lifetime value.",
+        f"{pct(float(quintiles.spend.iloc[-1]) / total)}. Spend here covers the {days} days of history, not lifetime value.",
         "",
         "RFM segments (each of recency, frequency and spend scored 1-5 against all clients):",
         "",
@@ -86,11 +88,12 @@ def main() -> None:
         "",
         "## Q2: who is drifting away?",
         "",
-        f"95% of gaps between a client's visits are {lapse_days:.0f} days or shorter, so a client silent for longer "
-        f"than that is marked as lapsing. That is {pct(float((seg.lapsing * seg.clients).sum()) / seg.clients.sum())} "
-        "of clients, almost all of them in the At risk and Hibernating segments.",
+        f"95% of gaps between visits are {lapse_days:.0f} days or shorter, so a client silent for longer than that "
+        f"is marked as lapsing: {lapsing:,} clients, {pct(lapsing / seg.clients.sum())} of the total. "
+        "The gaps are pooled across clients, so frequent shoppers set the bar, and someone who always "
+        "shops once a month gets flagged sooner than their own habit would justify.",
         "",
-        "Clients shopping each week:",
+        "Clients shopping each full week:",
         "",
         "| week | " + " | ".join(str(w) for w in weekly.index) + " |",
         "|---|" + "---|" * len(weekly),
@@ -132,11 +135,12 @@ def main() -> None:
         "",
         "| segment | clients | control | SMS | lift | 95% CI (pts) |",
         "|---|---|---|---|---|---|",
-        *[f"| {' | '.join(r[:-1])} |" for r in by_seg],
+        *[f"| {' | '.join(row[:-1])} |" for row in by_seg],
         "",
         f"Champions, the list a 'text our best customers' campaign would pick first, gain the least: "
-        f"{champ[2]} of them buy without the SMS, so it adds {100 * champ[-1]:.2f} points. Hibernating clients "
-        f"gain {hib[-1] / champ[-1]:.1f} times as much per text, and the two intervals do not overlap. "
+        f"{champ[2]} of them buy without the SMS, so it adds {100 * champ[-1]['diff']:.2f} points. Hibernating clients "
+        f"gain {hib[-1]['diff'] / champ[-1]['diff']:.1f} times as much per text, and the two intervals "
+        f"{'overlap' if overlap else 'do not overlap'}. "
         "Neighbouring segments do overlap, so the full ranking waits for the uplift model in Q4.",
     ]
     out = Path("reports/q1_q3_findings.md")

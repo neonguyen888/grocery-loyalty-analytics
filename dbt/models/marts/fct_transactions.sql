@@ -24,6 +24,6 @@ where purchased_at >= '{{ var("day") }}'::date and purchased_at < '{{ var("day")
 -- shortcut: without a day, only receipts newer than the newest loaded one are added; pass --vars day to backfill
 where purchased_at > (select max(purchased_at) from {{ this }})
 {% endif %}
--- receipt-level fields go in the group by: if one ever differs between lines,
--- the unique test on receipt_id fails instead of silently picking one
+-- receipt-level fields go in the group by, so if one ever differs between lines
+-- the unique test on receipt_id catches it
 group by 1, 2, 3, 4, 5, 6, 7, 8

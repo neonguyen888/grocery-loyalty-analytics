@@ -97,7 +97,7 @@ def main() -> None:
         "## Outcome, first look",
         "",
         f"Purchase rate after the SMS: treated {t.purchased_after.mean():.2%}, "
-        f"control {c.purchased_after.mean():.2%}. The proper test with confidence intervals comes in week 4.",
+        f"control {c.purchased_after.mean():.2%}. Q3 in `reports/q1_q3_findings.md` tests the difference properly.",
         "",
         "## Still unknown",
         "",

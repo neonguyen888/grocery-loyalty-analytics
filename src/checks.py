@@ -35,7 +35,7 @@ def diff_ci(treat, ctrl, z: float = 1.96) -> dict:
 
 def cuped(y, x):
     """CUPED: subtract the part of y that a pre-period covariate x predicts.
-    Same mean, smaller variance, so a tighter CI for the same experiment."""
+    The mean stays the same and the variance drops, which narrows the CI."""
     y, x = np.asarray(y, float), np.asarray(x, float)
     var_x = x.var(ddof=1)
     if var_x == 0:

@@ -1,6 +1,6 @@
 """Replay the purchases one day at a time, as if each day's data arrived overnight.
 
-setup() moves the full load to replay.purchases_all and leaves raw.purchases empty.
+setup() copies the full load to replay.purchases_all and leaves raw.purchases empty.
 load_day() copies one day back into raw.purchases. Airflow calls it once per day.
 
 Usage: python src/replay.py setup | python src/replay.py load 2018-11-21
@@ -17,7 +17,7 @@ def setup(con: psycopg.Connection) -> None:
     # setup() tags the table it creates; an untagged raw.purchases is a fresh full load
     tag = con.execute("select obj_description('raw.purchases'::regclass)").fetchone()[0]
     if tag != "replay":
-        # copy, not move: a moved table would take the dbt views built on it along
+        # copied, because moving the table would drag the dbt views built on it along too
         con.execute("drop table if exists replay.purchases_all cascade")
         con.execute("create table replay.purchases_all as table raw.purchases")
         con.execute("create index on replay.purchases_all (transaction_datetime)")
@@ -29,7 +29,7 @@ def setup(con: psycopg.Connection) -> None:
 
 
 def load_day(con: psycopg.Connection, day: str) -> int:
-    """Copy one day into raw.purchases. Safe to rerun: the day is replaced, not appended."""
+    """Copy one day into raw.purchases. Rerunning a day replaces it."""
     con.execute(f"delete from raw.purchases where {DAY}", {"day": day})
     rows = con.execute(f"insert into raw.purchases select * from replay.purchases_all where {DAY}",
                        {"day": day}).rowcount

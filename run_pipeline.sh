@@ -6,7 +6,7 @@ PY=${PYTHON:-.venv/bin/python}
 
 $PY src/fetch_data.py
 $PY src/load_postgres.py
-# full refresh so model changes reach every row, not just new receipts
+# full refresh so a model change reaches old receipts too
 "$(dirname "$PY")/dbt" build --full-refresh --project-dir dbt --profiles-dir dbt
 $PY -m pytest -q
 $PY src/week0_checks.py > /dev/null
