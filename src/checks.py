@@ -42,3 +42,17 @@ def cuped(y, x):
         return y
     theta = np.cov(x, y)[0, 1] / var_x
     return y - theta * (x - x.mean())
+
+
+def qini(y, treated, score):
+    """Qini curve: extra buyers gained by texting the top k clients by score, for every k.
+    At k, treated buyers minus control buyers scaled up to the treated count.
+    The coefficient is the area between the curve and random targeting, divided by n^2."""
+    order = np.argsort(-np.asarray(score, float), kind="stable")
+    y, t = np.asarray(y, float)[order], np.asarray(treated, float)[order]
+    nt, nc = np.cumsum(t), np.cumsum(1 - t)
+    yt, yc = np.cumsum(y * t), np.cumsum(y * (1 - t))
+    curve = yt - np.divide(yc * nt, nc, out=np.zeros_like(yc), where=nc > 0)
+    n = len(y)
+    random = np.arange(1, n + 1) / n * curve[-1]
+    return curve, float((curve - random).sum() / n**2)

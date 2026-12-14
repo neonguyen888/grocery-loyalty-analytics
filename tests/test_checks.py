@@ -3,7 +3,7 @@ import statistics
 
 import pytest
 
-from checks import cuped, diff_ci, smd, srm_pvalue
+from checks import cuped, diff_ci, qini, smd, srm_pvalue
 
 
 def test_srm_balanced_split_passes():
@@ -57,3 +57,19 @@ def test_cuped_keeps_the_mean_and_cuts_variance():
 
 def test_cuped_leaves_y_alone_when_x_is_constant():
     assert list(cuped([1, 0, 1], [5, 5, 5])) == [1, 0, 1]
+
+
+# a: treated buyer, b: treated non-buyer, c: control buyer, d: control non-buyer
+QINI_Y, QINI_T = [1, 0, 1, 0], [1, 1, 0, 0]
+
+
+def test_qini_curve_by_hand():
+    # best order a, d, b, c. At k=4: 1 treated buyer - 1 control buyer * (2 treated / 2 control) = 0
+    curve, _ = qini(QINI_Y, QINI_T, score=[4, 2, 1, 3])
+    assert list(curve) == [1, 1, 1, 0]
+
+
+def test_qini_coefficient_ranks_a_good_order_above_a_bad_one():
+    _, good = qini(QINI_Y, QINI_T, score=[4, 2, 1, 3])
+    _, bad = qini(QINI_Y, QINI_T, score=[1, 3, 4, 2])
+    assert good == pytest.approx(3 / 16) and bad == pytest.approx(-1.5 / 16)
