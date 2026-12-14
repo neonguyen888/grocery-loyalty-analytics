@@ -1,4 +1,4 @@
-# Postgres for now; a Snowflake target gets added in weeks 2-3.
+# Local Postgres warehouse; connection comes from the standard PG* env vars.
 grocery_loyalty:
   target: postgres
   outputs:
