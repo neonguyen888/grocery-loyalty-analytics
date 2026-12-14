@@ -21,3 +21,16 @@ models:
     columns:
       - name: client_id
         tests: [unique, not_null]
+  - name: mart_client_rfm
+    description: One row per client with purchases, RFM scores 1-5 and a segment.
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+      - name: segment
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Champions', 'Loyal', 'New or occasional', 'At risk', 'Hibernating', 'Needs attention']
+  - name: mart_retention_cohort
+    description: Card-issue cohort x 28-day period, share of period-0 shoppers still shopping.
