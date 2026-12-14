@@ -6,16 +6,22 @@
 
 A grocery chain texts a promotion to its loyalty members. Some of them would have shopped anyway, and the discount on their basket is money the chain gives away. This project finds which members the SMS changes, and how much more profit a targeted send list makes than texting everyone on the same budget.
 
-## Results for questions 1 to 3
+## Results
 
-The SMS raised the purchase rate, and it did the least for the clients a "text our best customers" list would pick first.
+The SMS works, but it does the least for the clients a "text our best customers" list would pick first. Once the offer costs anything, texting more people loses money, and the list that loses least is ranked by expected profit.
 
 - Texted clients bought at 63.65% against 60.33%, a lift of 3.32 points (95% CI 2.90 to 3.75). CUPED, with each client's visits before the send as the covariate, gives 3.20 points and an interval 6.6% narrower. On average, 30 texts produce one extra purchasing client.
 - 86.7% of Champions, the top RFM segment, bought without the SMS, and it added 1.68 points for them. Hibernating clients gained 4.52 points, 2.7 times as much, and the two confidence intervals do not overlap.
 - The top 20% of clients by spend bring 50.6% of it. Champions are 28.9% of clients and 49.1% of spend.
 - 5.6% of clients have gone longer without a visit than 95% of the gaps between visits, pooled across all clients (17 days). Retention by card-issue cohort falls to about 90% and climbs back to about 99% in the last 28 days, while weekly shoppers rise toward the end of the data. That fits a sample drawn from clients eligible for the SMS, so these numbers describe active clients and are not a churn rate for the whole loyalty base.
 
-Full tables: [reports/q1_q3_findings.md](reports/q1_q3_findings.md).
+- An uplift model (two gradient-boosted models, one trained on texted clients and one on the control group, cross-fitted) ranks clients by how much the SMS should raise their odds of buying. Its top 10% lift 8.6 points, 3.7 times the bottom 20%. Ranking by spend does worse than random: Qini -0.0025, against +0.0023 for the model.
+- No group is put off by the SMS. Even the clients the model expects it to hurt still lift 2.3 points (95% CI 1.4 to 3.3).
+- Texting everyone breaks even only if the offer costs under 0.7% of the basket. The offer goes to the 64% of texted clients who buy, and the SMS adds 3.3 points of buyers. This assumes a 25% margin and 2 per text; receipts are in an unstated currency, probably roubles.
+- Texting 30% of clients with no offer, the profit ranking makes 323k, a random 30% makes 164k and the biggest spenders 97k. With a 5% offer every 30% list loses money: the profit ranking loses 338k, the biggest-spender list 1,427k.
+- The models rank well but overstate profit. With no offer, the clients they expect to be profitable bring 332k, about half the 608k predicted. With a 2% or 5% offer those clients lose money where the models expected a gain.
+
+Full tables: [Q1 to Q3](reports/q1_q3_findings.md), [Q4 and Q5](reports/q4_q5_findings.md). One-page summary for the CRM lead: [reports/memo.md](reports/memo.md).
 
 ## Week 0: can this data answer the question?
 
@@ -78,7 +84,7 @@ On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replaye
 
 ### Tests
 
-29 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 16 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
+29 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 18 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED, Qini) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
 
 ## Data
 
@@ -90,9 +96,10 @@ On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replaye
 src/
   fetch_data.py     download the three files and verify their checksums
   load_postgres.py  load them into the raw schema with COPY, after checking each header
-  checks.py         sample ratio, balance, confidence interval and CUPED
+  checks.py         sample ratio, balance, confidence interval, CUPED and Qini
   week0_checks.py   writes reports/week0_data_check.md
   q1_q3_report.py   writes reports/q1_q3_findings.md
+  q4_q5_report.py   uplift model and profit; writes reports/q4_q5_findings.md and analysis.client_uplift
   replay.py         sets up the daily replay and loads one day
 airflow/
   dags/             grocery_replay: load_day, check_day, dbt_build
@@ -103,7 +110,8 @@ dbt/
   models/marts/     receipts, client-months, clients, RFM segments, retention cohorts, the experiment table
   tests/            reconciliation, row-count and range tests
 tests/              pytest, plus a small made-up fixture for CI
-reports/            week 0 and Q1 to Q3 results
+reports/            results for each step, and the memo
+docs/power_bi.md    dashboard pages and the tables behind them
 ```
 
 ## Reproduce
