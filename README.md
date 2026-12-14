@@ -6,6 +6,17 @@
 
 A grocery chain texts a promotion to its loyalty members. Some of them would have shopped anyway, and the discount on their basket is money the chain gives away. This project finds which members the SMS changes, and how much more profit a targeted send list makes than texting everyone on the same budget.
 
+## Results for questions 1 to 3
+
+The SMS raised the purchase rate, and it did the least for the clients a "text our best customers" list would pick first.
+
+- Texted clients bought at 63.65% against 60.33%, a lift of 3.32 points (95% CI 2.90 to 3.75). CUPED, with each client's visits before the send as the covariate, gives 3.20 points and an interval 6.6% narrower. On average, 30 texts produce one extra purchasing client.
+- 86.7% of Champions, the top RFM segment, bought without the SMS, and it added 1.68 points for them. Hibernating clients gained 4.52 points, 2.7 times as much, and the two confidence intervals do not overlap.
+- The top 20% of clients by spend bring 50.6% of it. Champions are 28.9% of clients and 49.1% of spend.
+- 5.6% of clients have gone longer without a visit than 95% of normal gaps between visits (17 days). Retention by card-issue cohort falls to about 90% and climbs back to about 99% in the last 28 days, while weekly shoppers rise toward the end of the data. That fits a sample drawn from clients eligible for the SMS, so these numbers describe active clients and are not a churn rate for the whole loyalty base.
+
+Full tables: [reports/q1_q3_findings.md](reports/q1_q3_findings.md).
+
 ## Week 0: can this data answer the question?
 
 Yes. The SMS was split 50/50 and the two groups looked the same before the send, so the campaign can be read as a randomised experiment.
@@ -47,6 +58,8 @@ X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt stagi
 | `fct_client_month` | client and month | 1,622,222 |
 | `dim_client` | loyalty member | 400,162 |
 | `mart_experiment` | client in the SMS experiment, with behaviour from before the send | 200,039 |
+| `mart_client_rfm` | client, scored 1 to 5 on recency, frequency and spend, with a segment | 400,162 |
+| `mart_retention_cohort` | card-issue quarter and 28-day period | 28 |
 
 ### Daily pipeline in Airflow
 
@@ -66,7 +79,7 @@ On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replaye
 
 ### Tests
 
-22 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables and that no experiment client is dropped by a join. 13 pytest tests cover the sample ratio and balance calculations and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
+29 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 16 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
 
 ## Data
 
@@ -78,8 +91,9 @@ On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replaye
 src/
   fetch_data.py     download the three files and verify their checksums
   load_postgres.py  load them into the raw schema with COPY, after checking each header
-  checks.py         sample ratio mismatch and standardised mean difference
+  checks.py         sample ratio, balance, confidence interval and CUPED
   week0_checks.py   writes reports/week0_data_check.md
+  q1_q3_report.py   writes reports/q1_q3_findings.md
   replay.py         sets up the daily replay and loads one day
 airflow/
   dags/             grocery_replay: load_day, check_day, dbt_build
@@ -87,10 +101,10 @@ airflow/
   run_local.sh      starts Airflow on this machine, no Docker
 dbt/
   models/staging/   one view per raw file: renamed columns, impossible ages removed
-  models/marts/     receipts, client-months, clients, the experiment table
-  tests/            reconciliation and row-count tests
+  models/marts/     receipts, client-months, clients, RFM segments, retention cohorts, the experiment table
+  tests/            reconciliation, row-count and range tests
 tests/              pytest, plus a small made-up fixture for CI
-reports/            week 0 results
+reports/            week 0 and Q1 to Q3 results
 ```
 
 ## Reproduce
@@ -103,7 +117,7 @@ python3.12 -m venv .venv
 ./run_pipeline.sh
 ```
 
-The script downloads 620 MB, loads 45.8M rows, builds and tests the dbt models, runs pytest and rewrites the week 0 report. On my laptop, loading took about a minute and the dbt build about two.
+The script downloads 620 MB, loads 45.8M rows, builds and tests the dbt models, runs pytest and rewrites both reports. On my laptop, loading took about a minute and the dbt build about two.
 
 To run the daily pipeline instead, Airflow goes in its own environment so its dependencies do not clash with dbt's:
 
