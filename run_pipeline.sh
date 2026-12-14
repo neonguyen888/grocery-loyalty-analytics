@@ -11,4 +11,5 @@ $PY src/load_postgres.py
 $PY -m pytest -q
 $PY src/week0_checks.py > /dev/null
 $PY src/q1_q3_report.py > /dev/null
-echo "Done. See reports/week0_data_check.md and reports/q1_q3_findings.md"
+$PY src/q4_q5_report.py > /dev/null
+echo "Done. See the reports/ folder."
