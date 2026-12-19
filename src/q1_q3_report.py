@@ -6,7 +6,7 @@ from pathlib import Path
 
 import psycopg
 
-from checks import cuped, diff_ci
+from checks import cuped, diff_ci, lift_by
 from week0_checks import q
 
 
@@ -62,14 +62,9 @@ def main() -> None:
     raw = diff_ci(t.y, c.y)
     exp["y_cuped"] = cuped(exp.y, exp.x)
     adj = diff_ci(exp.y_cuped[exp.is_treated == 1], exp.y_cuped[exp.is_treated == 0])
-    by_seg = []
-    for name, g in exp.groupby("segment"):
-        r = diff_ci(g.y[g.is_treated == 1], g.y[g.is_treated == 0])
-        by_seg.append((name, f"{len(g):,}", pct(g.y[g.is_treated == 0].mean()), pct(g.y[g.is_treated == 1].mean()),
-                       f"{100 * r['diff']:+.2f} pts", f"{100 * r['low']:+.2f} to {100 * r['high']:+.2f}", r))
-    by_seg.sort(key=lambda row: -row[-1]["diff"])
-    champ, hib = (next(row for row in by_seg if row[0] == n) for n in ("Champions", "Hibernating"))
-    overlap = champ[-1]["high"] >= hib[-1]["low"]
+    by_seg = lift_by(exp, "segment").sort_values("lift", ascending=False)
+    champ, hib = (by_seg[by_seg.segment == n].iloc[0] for n in ("Champions", "Hibernating"))
+    overlap = champ.high >= hib.low
     lapsing = int(seg.lapsing_clients.sum())
 
     lines = [
@@ -135,11 +130,12 @@ def main() -> None:
         "",
         "| segment | clients | control | SMS | lift | 95% CI (pts) |",
         "|---|---|---|---|---|---|",
-        *[f"| {' | '.join(row[:-1])} |" for row in by_seg],
+        *[f"| {r.segment} | {r.clients:,} | {pct(r.control_rate)} | {pct(r.sms_rate)} | {100 * r.lift:+.2f} pts "
+          f"| {100 * r.low:+.2f} to {100 * r.high:+.2f} |" for r in by_seg.itertuples()],
         "",
         f"Champions, the list a 'text our best customers' campaign would pick first, gain the least: "
-        f"{champ[2]} of them buy without the SMS, so it adds {100 * champ[-1]['diff']:.2f} points. Hibernating clients "
-        f"gain {hib[-1]['diff'] / champ[-1]['diff']:.1f} times as much per text, and the two intervals "
+        f"{pct(champ.control_rate)} of them buy without the SMS, so it adds {100 * champ.lift:.2f} points. Hibernating clients "
+        f"gain {hib.lift / champ.lift:.1f} times as much per text, and the two intervals "
         f"{'overlap' if overlap else 'do not overlap'}. "
         "Neighbouring segments do overlap, so the full ranking waits for the uplift model in Q4.",
     ]

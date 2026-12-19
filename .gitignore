@@ -12,3 +12,6 @@ PROJECT_PLAN.md
 dbt/.user.yml
 .venv-airflow/
 airflow/.home/
+# Power BI Desktop writes these for one machine only
+powerbi/**/.pbi/
+powerbi/**/.platform

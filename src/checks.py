@@ -3,6 +3,7 @@ import math
 import statistics
 
 import numpy as np
+import pandas as pd
 
 
 def srm_pvalue(n_treat: int, n_ctrl: int, expected_share: float = 0.5) -> float:
@@ -56,3 +57,14 @@ def qini(y, treated, score):
     n = len(y)
     random = np.arange(1, n + 1) / n * curve[-1]
     return curve, float((curve - random).sum() / n**2)
+
+
+def lift_by(df, col):
+    """SMS lift with its 95% CI for each value of col. df needs is_treated and the 0/1 outcome y."""
+    rows = []
+    for name, g in df.groupby(col):
+        sms, ctrl = g.y[g.is_treated == 1], g.y[g.is_treated == 0]
+        r = diff_ci(sms, ctrl)
+        rows.append({col: name, "clients": len(g), "control_rate": ctrl.mean(), "sms_rate": sms.mean(),
+                     "lift": r["diff"], "low": r["low"], "high": r["high"]})
+    return pd.DataFrame(rows)
