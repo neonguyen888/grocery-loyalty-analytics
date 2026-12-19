@@ -1,0 +1,73 @@
+/// Four groups from the predicted odds of buying with and without the SMS.
+table Groups
+	lineageTag: f04166cc-1b90-52b1-9f6d-327262e6060a
+
+	column Group
+		dataType: string
+		lineageTag: fad5e92d-276a-5828-989a-60e6747eeb85
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = User
+
+	column 'Group clients'
+		dataType: int64
+		formatString: #,0
+		lineageTag: a14c5de9-e9eb-5784-b2d7-ffd0c975b196
+		summarizeBy: none
+		sourceColumn: Group clients
+
+		annotation SummarizationSetBy = User
+
+	column 'Bought without SMS'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 3c0abc33-29f1-59aa-921a-4e9ae8ecf745
+		summarizeBy: none
+		sourceColumn: Bought without SMS
+
+		annotation SummarizationSetBy = User
+
+	column 'Bought with SMS'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 77ded4e3-790b-5181-bf0c-4e0071971a70
+		summarizeBy: none
+		sourceColumn: Bought with SMS
+
+		annotation SummarizationSetBy = User
+
+	column 'Lift (pts)'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 0bd9d11c-d7b3-5e98-a03e-2ebbe8d5a4e6
+		summarizeBy: none
+		sourceColumn: Lift (pts)
+
+		annotation SummarizationSetBy = User
+
+	column '95% CI'
+		dataType: string
+		lineageTag: d37882e5-79d0-531f-b8e7-f4696e8860c6
+		summarizeBy: none
+		sourceColumn: 95% CI
+
+		annotation SummarizationSetBy = User
+
+	partition Groups = m
+		mode: import
+		source =
+				let
+				    IsWeb = Text.StartsWith(DataFolder, "http"),
+				    Folder = Text.TrimEnd(DataFolder, {"\", "/"}) & (if IsWeb then "/" else "\"),
+				    Raw = if IsWeb then Web.Contents(Folder & "groups.csv") else File.Contents(Folder & "groups.csv"),
+				    Source = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Promoted, {"client_group", "clients", "control_rate", "sms_rate", "lift", "ci"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"client_group", type text}, {"clients", Int64.Type}, {"control_rate", type number}, {"sms_rate", type number}, {"lift", type number}, {"ci", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"client_group", "Group"}, {"clients", "Group clients"}, {"control_rate", "Bought without SMS"}, {"sms_rate", "Bought with SMS"}, {"lift", "Lift (pts)"}, {"ci", "95% CI"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,440 @@
+/// All report measures live here.
+table measures_calc
+	lineageTag: 20bfde1b-8ad4-56c9-8690-915c8af2f41f
+
+	measure 'Control Purchase Rate' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "control_rate")
+		formatString: 0.0%
+		displayFolder: Test
+		lineageTag: 80ac9d6d-1c7e-5506-9fae-651d0431f141
+
+	measure 'SMS Purchase Rate' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "sms_rate")
+		formatString: 0.0%
+		displayFolder: Test
+		lineageTag: 0a3227dc-ae92-531d-b163-3852b1319b64
+
+	measure 'SMS Lift' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "lift")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Test
+		lineageTag: cee70259-366c-59d7-b1c1-21ce0616e136
+
+	measure 'SMS Lift Low' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "lift_low")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Test
+		lineageTag: e1c30b9b-2460-596e-a011-760559d84521
+
+	measure 'SMS Lift High' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "lift_high")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Test
+		lineageTag: b3711050-b97d-558c-b021-28e3c5a85adc
+
+	measure 'CUPED Lift' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "cuped_lift")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Test
+		lineageTag: 7da95af7-b4f5-5b28-933e-b9162ab3b2b7
+
+	measure 'CUPED Low' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "cuped_low")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Test
+		lineageTag: 60b2d634-f63a-5478-aeee-2de1eac0f63c
+
+	measure 'CUPED High' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "cuped_high")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Test
+		lineageTag: 99efdb8b-c05a-59c3-b7cc-f6d0af640263
+
+	measure 'Control Members' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "control_members")
+		formatString: #,0
+		displayFolder: Test
+		lineageTag: 852b089f-3bfc-5599-a210-15c86fec09a2
+
+	measure 'SMS Members' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "sms_members")
+		formatString: #,0
+		displayFolder: Test
+		lineageTag: 811cb36e-4916-563f-999d-b5cdf76b2d74
+
+	measure 'Break-even Offer' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "break_even_offer")
+		formatString: 0.0%
+		displayFolder: Test
+		lineageTag: f098e77a-a38b-5815-97f5-748eaa942c47
+
+	/// Control purchase rate over the texted purchase rate: the share of texted buyers the SMS did not create.
+	measure 'Would have bought anyway' = DIVIDE([Control Purchase Rate], [SMS Purchase Rate])
+		formatString: 0.0%
+		displayFolder: Test
+		lineageTag: 8651903d-359d-52fb-8102-b6d59dba9b33
+
+	measure 'Bought because of the SMS' = 1 - [Would have bought anyway]
+		formatString: 0.0%
+		displayFolder: Test
+		lineageTag: 7bc4c0e6-4099-55c3-9ab4-623e4a30f219
+
+	measure 'Texts per Extra Buyer' = DIVIDE(100, [SMS Lift])
+		formatString: 0
+		displayFolder: Test
+		lineageTag: 26bdad04-a4a6-5be5-94e8-8e1b2d844d99
+
+	measure 'Overview Headline' = FORMAT([Would have bought anyway], "0%") & " of texted members who bought would have bought anyway"
+		displayFolder: Test
+		lineageTag: f8ad4c2d-93ec-55d4-9e73-d91485d6f630
+
+	measure 'Test Headline' =
+			"The SMS raised the purchase rate by " & FORMAT([SMS Lift], "0.0") & " points"
+			    & IF([SMS Lift Low] > 0, ", and the whole interval is above zero", ", but the interval includes zero")
+		displayFolder: Test
+		lineageTag: 5febc231-8387-5d0c-b078-e8ce6be7e673
+
+	measure 'Lift Value' = FORMAT([SMS Lift], "+0.0;-0.0") & " pts"
+		displayFolder: Test
+		lineageTag: b2cd35f3-5d5d-5a9e-9c8e-3496e13fe32a
+
+	measure 'CUPED Value' = FORMAT([CUPED Lift], "+0.0;-0.0") & " pts"
+		displayFolder: Test
+		lineageTag: c39de3ff-b4b7-526e-a4dd-434991fc74bf
+
+	measure 'Lift Caption' = "95% CI " & FORMAT([SMS Lift Low], "0.0") & " to " & FORMAT([SMS Lift High], "0.0")
+		displayFolder: Test
+		lineageTag: e7fac8f3-c2ca-5e47-b57b-b0360a28c7d2
+
+	measure 'CUPED Caption' = "95% CI " & FORMAT([CUPED Low], "0.0") & " to " & FORMAT([CUPED High], "0.0")
+		displayFolder: Test
+		lineageTag: ccb56d35-25e1-5f25-bfc4-f173529edfd7
+
+	measure 'Control Caption' = FORMAT([Control Members], "#,0") & " members held back"
+		displayFolder: Test
+		lineageTag: 7cec1ef9-f309-5294-b637-297b3e239829
+
+	measure 'SMS Caption' = FORMAT([SMS Members], "#,0") & " members texted"
+		displayFolder: Test
+		lineageTag: 3c21ffa2-bf6e-5998-bc2b-bc3f699180db
+
+	measure 'Extra Buyer Caption' = "texts for one extra buyer"
+		displayFolder: Test
+		lineageTag: cd5a19f3-c050-57bb-b2b6-50c7e2367ba7
+
+	measure 'Break-even Caption' = "of the basket, texting everyone"
+		displayFolder: Test
+		lineageTag: 7c81e1ac-34be-53ef-a0ef-4cca01015327
+
+	measure Members = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "members")
+		formatString: #,0
+		displayFolder: Members
+		lineageTag: da84fe78-a313-5451-bc18-57ae8ba48754
+
+	measure Receipts = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "receipts")
+		formatString: #,0
+		displayFolder: Members
+		lineageTag: ac351289-78a1-5aa8-9b8d-96afd8da3970
+
+	measure 'Top 20% Share' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "top20_share")
+		formatString: 0.0%
+		displayFolder: Members
+		lineageTag: 6bf10cc1-e17d-50e1-a845-b16821dc2c27
+
+	measure 'Lapsing Members' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "lapsing")
+		formatString: #,0
+		displayFolder: Members
+		lineageTag: 1d2296c2-6ed7-5216-bc66-45d530b47212
+
+	measure 'Lapse Days' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "lapse_days")
+		formatString: 0
+		displayFolder: Members
+		lineageTag: a4ac6556-e84a-5e75-a97b-02491ad7e9b1
+
+	measure 'Receipts Value' = FORMAT([Receipts] / 1000000, "0.0") & "M"
+		displayFolder: Members
+		lineageTag: 399c808e-23f8-5f89-8dfe-2fb2d771a09e
+
+	measure 'Members Caption' = "loyalty members"
+		displayFolder: Members
+		lineageTag: 62412c09-dbdf-53fc-9294-01b961d25d39
+
+	measure 'Receipts Caption' = "receipts in 118 days"
+		displayFolder: Members
+		lineageTag: 8ca4d72f-e167-5d57-a80b-e6ea87d5e8b4
+
+	measure 'Top 20% Caption' = "of spend from the top 20%"
+		displayFolder: Members
+		lineageTag: e8b39a6d-ad6f-56d2-8b17-ed1760e4580c
+
+	measure 'Lapsing Caption' = "no visit for over " & FORMAT([Lapse Days], "0") & " days"
+		displayFolder: Members
+		lineageTag: f255dd2f-7cb2-58d0-b480-4fe63641d515
+
+	measure 'Customers Headline' =
+			"The top 20% of members bring " & FORMAT([Top 20% Share], "0%") & " of spend, and "
+			    & FORMAT(DIVIDE([Lapsing Members], [Members]), "0.0%") & " are drifting away"
+		displayFolder: Members
+		lineageTag: edcd37e0-3bd4-532f-9627-47b60f3af9ed
+
+	measure 'Spend by Segment' = SUM('Segments'[Segment spend])
+		formatString: #,0
+		displayFolder: Members
+		lineageTag: 689530fd-d9aa-5fbf-b6ce-49eaa8498a91
+
+	measure 'Spend Share' = DIVIDE([Spend by Segment], CALCULATE([Spend by Segment], REMOVEFILTERS('Segments')))
+		formatString: 0.0%
+		displayFolder: Members
+		lineageTag: 77817b30-0fa3-5a75-ae2e-0278aa1fe0a4
+
+	measure 'Weekly Shoppers' = SUM('Weekly'[Week shoppers])
+		formatString: #,0
+		displayFolder: Members
+		lineageTag: 4954f05b-b9cf-5a68-8561-73db52f54e38
+
+	measure 'Days 29 to 56' = CALCULATE(MAX('Retention'[Retention value]), 'Retention'[Period] = 1)
+		formatString: 0.0%
+		displayFolder: Members
+		lineageTag: 12930d49-9da6-54c0-b7e4-81d467565569
+
+	measure 'Days 57 to 84' = CALCULATE(MAX('Retention'[Retention value]), 'Retention'[Period] = 2)
+		formatString: 0.0%
+		displayFolder: Members
+		lineageTag: b8e822b3-a075-508b-bcc7-fb4d4586b5e7
+
+	measure 'Days 85 to 112' = CALCULATE(MAX('Retention'[Retention value]), 'Retention'[Period] = 3)
+		formatString: 0.0%
+		displayFolder: Members
+		lineageTag: 71a51044-6aa8-5e6d-9bbf-a32502cf8446
+
+	measure 'Segment Lift' = MAX('Segments'[Segment lift value])
+		formatString: 0.0
+		displayFolder: Segments
+		lineageTag: 9f28fa16-73d3-5b2f-ad48-b0dbf68ed8fd
+
+	measure 'Segment Control Rate' = MAX('Segments'[Control rate])
+		formatString: 0%
+		displayFolder: Segments
+		lineageTag: 640f56a9-43ed-5e8c-ac5f-9ec53d641bfe
+
+	measure 'Segment SMS Rate' = MAX('Segments'[SMS rate])
+		formatString: 0%
+		displayFolder: Segments
+		lineageTag: de057f7b-69bf-5eb2-ad62-cf523430adea
+
+	/// Orange marks the best customers, who gain the least.
+	measure 'Segment Bar Colour' = IF(SELECTEDVALUE('Segments'[Segment]) = "Champions", "#C2561A", "#2E7D5B")
+		displayFolder: Segments
+		lineageTag: 600d6acb-7dd7-575b-aef0-d924274397d5
+
+	measure 'Predicted Uplift by Decile' = SUM('Deciles'[Decile predicted])
+		formatString: 0.0
+		displayFolder: Uplift
+		lineageTag: bd347cee-c4cb-511c-96a5-0f3c833bffc2
+
+	measure 'Observed Lift by Decile' = SUM('Deciles'[Decile observed])
+		formatString: 0.0
+		displayFolder: Uplift
+		lineageTag: e3d55bb5-04b8-5c42-9630-2dc3cde4ac66
+
+	measure 'Top Decile Lift' = CALCULATE(MAX('Deciles'[Decile observed]), REMOVEFILTERS('Deciles'), 'Deciles'[Decile] = 1)
+		formatString: 0.0
+		displayFolder: Uplift
+		lineageTag: f7b3949e-bff0-5eca-869d-885b2979bda1
+
+	measure 'Top Decile Value' = FORMAT([Top Decile Lift], "+0.0;-0.0") & " pts"
+		displayFolder: Uplift
+		lineageTag: 53eed46b-cfea-5917-8032-36761ff527fd
+
+	measure 'Top Decile Caption' = "lift in the top 10%"
+		displayFolder: Uplift
+		lineageTag: eb9c07dc-d45f-5e73-a007-90eb1a8e4e72
+
+	measure 'Gain, Predicted uplift' = CALCULATE(MAX('Gain'[Extra buyers share]), 'Gain'[Ranking] = "Predicted uplift")
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: 8dd3ae01-d111-5be9-b42a-ebb67c1fdba1
+
+	/// Share of all extra buyers reached by texting 30% of members.
+	measure 'Reached at 30%, Predicted uplift' = CALCULATE(MAX('Gain'[Extra buyers share]), REMOVEFILTERS('Gain'), 'Gain'[Ranking] = "Predicted uplift", 'Gain'[Share texted (%)] = 30)
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: dea921f6-cbb5-5cdf-ab8e-b15a685e2ce8
+
+	measure 'Gain, Longest since last visit' = CALCULATE(MAX('Gain'[Extra buyers share]), 'Gain'[Ranking] = "Longest since last visit")
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: eabe15f5-2b4e-570e-9179-72263c453460
+
+	/// Share of all extra buyers reached by texting 30% of members.
+	measure 'Reached at 30%, Longest since last visit' = CALCULATE(MAX('Gain'[Extra buyers share]), REMOVEFILTERS('Gain'), 'Gain'[Ranking] = "Longest since last visit", 'Gain'[Share texted (%)] = 30)
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: 1adac4a7-5dbb-5b31-b630-c9e2c29d92fb
+
+	measure 'Gain, Biggest spenders' = CALCULATE(MAX('Gain'[Extra buyers share]), 'Gain'[Ranking] = "Biggest spenders")
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: 7b80dce2-a127-538f-b204-743d1b2efd3d
+
+	/// Share of all extra buyers reached by texting 30% of members.
+	measure 'Reached at 30%, Biggest spenders' = CALCULATE(MAX('Gain'[Extra buyers share]), REMOVEFILTERS('Gain'), 'Gain'[Ranking] = "Biggest spenders", 'Gain'[Share texted (%)] = 30)
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: 6836266f-0a6a-590a-ba54-6dd1fa1127ea
+
+	measure 'Gain, Random' = CALCULATE(MAX('Gain'[Extra buyers share]), 'Gain'[Ranking] = "Random")
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: dc67f0f3-7032-5e9e-b7ae-83fe8f88ae46
+
+	/// Share of all extra buyers reached by texting 30% of members.
+	measure 'Reached at 30%, Random' = CALCULATE(MAX('Gain'[Extra buyers share]), REMOVEFILTERS('Gain'), 'Gain'[Ranking] = "Random", 'Gain'[Share texted (%)] = 30)
+		formatString: 0%
+		displayFolder: Uplift
+		lineageTag: 7d7ef460-aa62-5c35-9c2e-1cc5aaaad8f8
+
+	measure 'Reached Caption' = "of extra buyers, texting 30%"
+		displayFolder: Uplift
+		lineageTag: 27fa081d-0f87-58d6-974f-575764160ed4
+
+	measure 'Who Headline' =
+			"The model's top 30% reaches " & FORMAT([Reached at 30%, Predicted uplift], "0%")
+			    & " of extra buyers; the top spenders reach " & FORMAT([Reached at 30%, Biggest spenders], "0%")
+		displayFolder: Uplift
+		lineageTag: 723f853b-5ec2-5f12-a281-36f1e4fbfb2c
+
+	measure 'Chosen Budget' = SELECTEDVALUE('Budget Choice'[Budget pct], 30)
+		formatString: 0
+		displayFolder: Budget
+		lineageTag: 31bddadb-d468-5558-8ede-51b5ac3410b7
+
+	/// Offer in basis points of the basket.
+	measure 'Chosen Offer' = SELECTEDVALUE('Offer Choice'[Offer size], 0)
+		formatString: 0
+		displayFolder: Budget
+		lineageTag: cc0dc455-468f-57d6-8691-876c17b77824
+
+	/// Profit of the send list on the axis, at the budget and offer picked.
+	measure 'Profit at Choice' =
+			VAR _b = [Chosen Budget]
+			VAR _o = [Chosen Offer]
+			RETURN CALCULATE(SUM('Profit Grid'[Grid profit]), 'Profit Grid'[Members texted (%)] = _b, 'Profit Grid'[Offer bps] = _o)
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 9a625ebb-dee0-5a75-be48-ee44fe576331
+
+	measure 'List Colour' = SWITCH(SELECTEDVALUE('Profit Grid'[Send list]), "Expected profit", "#2E7D5B", "Predicted uplift", "#3B76A8", "Longest since last visit", "#B07A10", "Random", "#9DAAA2", "Biggest spenders", "#C2561A")
+		displayFolder: Budget
+		lineageTag: 46e46e92-934f-5da0-be33-fd54438961d2
+
+	/// Profit by budget at the offer picked.
+	measure 'Profit, Expected profit' =
+			VAR _o = [Chosen Offer]
+			RETURN CALCULATE(SUM('Profit Grid'[Grid profit]), 'Profit Grid'[Send list] = "Expected profit", 'Profit Grid'[Offer bps] = _o)
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: d8317517-cbef-519e-9127-f8a1618abede
+
+	measure 'Chosen Profit, Expected profit' =
+			VAR _b = [Chosen Budget]
+			VAR _v = CALCULATE([Profit, Expected profit], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			RETURN IF(_v < 0, "-", "") & FORMAT(ABS(_v) / 1000, "#,0") & "k"
+		displayFolder: Budget
+		lineageTag: e818bae3-8f02-5a91-b313-103fcb78bcf3
+
+	/// Profit by budget at the offer picked.
+	measure 'Profit, Predicted uplift' =
+			VAR _o = [Chosen Offer]
+			RETURN CALCULATE(SUM('Profit Grid'[Grid profit]), 'Profit Grid'[Send list] = "Predicted uplift", 'Profit Grid'[Offer bps] = _o)
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 9035457f-a046-58a9-9214-c43bf56ccc65
+
+	measure 'Chosen Profit, Predicted uplift' =
+			VAR _b = [Chosen Budget]
+			VAR _v = CALCULATE([Profit, Predicted uplift], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			RETURN IF(_v < 0, "-", "") & FORMAT(ABS(_v) / 1000, "#,0") & "k"
+		displayFolder: Budget
+		lineageTag: 24b5ab4d-e1b9-5abc-83e5-27b873548c6e
+
+	/// Profit by budget at the offer picked.
+	measure 'Profit, Longest since last visit' =
+			VAR _o = [Chosen Offer]
+			RETURN CALCULATE(SUM('Profit Grid'[Grid profit]), 'Profit Grid'[Send list] = "Longest since last visit", 'Profit Grid'[Offer bps] = _o)
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: ee76fb6f-9438-5e03-953b-f4e125f64f48
+
+	measure 'Chosen Profit, Longest since last visit' =
+			VAR _b = [Chosen Budget]
+			VAR _v = CALCULATE([Profit, Longest since last visit], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			RETURN IF(_v < 0, "-", "") & FORMAT(ABS(_v) / 1000, "#,0") & "k"
+		displayFolder: Budget
+		lineageTag: 4714e4dc-6732-55ee-91d2-affa80afb124
+
+	/// Profit by budget at the offer picked.
+	measure 'Profit, Random' =
+			VAR _o = [Chosen Offer]
+			RETURN CALCULATE(SUM('Profit Grid'[Grid profit]), 'Profit Grid'[Send list] = "Random", 'Profit Grid'[Offer bps] = _o)
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 9b147e40-341e-531f-8fcd-1accfc973df3
+
+	measure 'Chosen Profit, Random' =
+			VAR _b = [Chosen Budget]
+			VAR _v = CALCULATE([Profit, Random], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			RETURN IF(_v < 0, "-", "") & FORMAT(ABS(_v) / 1000, "#,0") & "k"
+		displayFolder: Budget
+		lineageTag: f1f577f7-f1fd-57ed-9559-7da2c58f86a5
+
+	/// Profit by budget at the offer picked.
+	measure 'Profit, Biggest spenders' =
+			VAR _o = [Chosen Offer]
+			RETURN CALCULATE(SUM('Profit Grid'[Grid profit]), 'Profit Grid'[Send list] = "Biggest spenders", 'Profit Grid'[Offer bps] = _o)
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: d55a0bed-3eb1-5244-add7-3fd1c17be5f0
+
+	measure 'Chosen Profit, Biggest spenders' =
+			VAR _b = [Chosen Budget]
+			VAR _v = CALCULATE([Profit, Biggest spenders], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			RETURN IF(_v < 0, "-", "") & FORMAT(ABS(_v) / 1000, "#,0") & "k"
+		displayFolder: Budget
+		lineageTag: eabe4a65-8d84-5777-bf4b-4ac697b6a669
+
+	measure 'Best List Value' =
+			VAR _v = CALCULATE(SUM('Profit Grid'[Grid profit]), REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Send list] = "Expected profit",
+			    'Profit Grid'[Members texted (%)] = 30, 'Profit Grid'[Offer bps] = 0)
+			RETURN FORMAT(_v / 1000, "#,0") & "k"
+		displayFolder: Budget
+		lineageTag: 2c2c28b8-ecf5-59ee-bfe0-6b22d3ff51d0
+
+	measure 'Best List Caption' =
+			VAR _v = CALCULATE(SUM('Profit Grid'[Grid profit]), REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Send list] = "Biggest spenders",
+			    'Profit Grid'[Members texted (%)] = 30, 'Profit Grid'[Offer bps] = 0)
+			RETURN "profit, against " & FORMAT(_v / 1000, "#,0") & "k for top spenders"
+		displayFolder: Budget
+		lineageTag: 52ed1c28-c857-5e13-9220-000efb2d47a2
+
+	measure 'Budget Caption' = "texting " & FORMAT([Chosen Budget], "0") & "%, " & IF([Chosen Offer] = 0, "no offer", FORMAT([Chosen Offer] / 100, "0") & "% offer")
+		displayFolder: Budget
+		lineageTag: dd445850-1873-58d0-adcb-68bdad21cc59
+
+	measure 'Budget Headline' =
+			VAR _b = [Chosen Budget]
+			VAR _best = CALCULATE([Profit, Expected profit], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			VAR _spend = CALCULATE([Profit, Biggest spenders], REMOVEFILTERS('Profit Grid'), 'Profit Grid'[Members texted (%)] = _b)
+			RETURN IF(_b = 100, "Texting everyone " & IF(_best < 0, "loses ", "makes ") & FORMAT(ABS(_best) / 1000, "#,0") & "k" & ", whichever list you start from",
+			    "The expected-profit list " & IF(_best < 0, "loses ", "makes ") & FORMAT(ABS(_best) / 1000, "#,0") & "k"
+			    & "; the biggest spenders " & IF(_spend < 0, "lose ", "make ") & FORMAT(ABS(_spend) / 1000, "#,0") & "k")
+		displayFolder: Budget
+		lineageTag: e639adfc-d359-58c3-bafa-27d6c2544aab
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 4120a94e-dc73-5c8c-aeac-614c527464e9
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = User
+
+	partition measures_calc = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

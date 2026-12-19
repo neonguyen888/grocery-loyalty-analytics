@@ -1,0 +1,120 @@
+/// RFM segments with their size, spend and SMS lift.
+table Segments
+	lineageTag: 6114debc-9524-50fd-bf73-0763cf2e2b99
+
+	column Segment
+		dataType: string
+		lineageTag: db63f14d-04c3-5514-92e6-5fe008ca9c06
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Segment order'
+		dataType: int64
+		isHidden
+		lineageTag: 586e9239-1a60-54b8-854f-1c84f1e2d236
+		summarizeBy: none
+		sourceColumn: Segment order
+
+		annotation SummarizationSetBy = User
+
+	column 'Segment members'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c1966f69-5bbc-5dda-8684-0b488a76276d
+		summarizeBy: none
+		sourceColumn: Segment members
+
+		annotation SummarizationSetBy = User
+
+	column 'Segment spend'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 3cd7e962-c439-522b-8488-def9d7e9817f
+		summarizeBy: none
+		sourceColumn: Segment spend
+
+		annotation SummarizationSetBy = User
+
+	column Visits
+		dataType: double
+		formatString: 0.0
+		lineageTag: bba59df2-5392-5f8d-999a-34bd2488c41d
+		summarizeBy: none
+		sourceColumn: Visits
+
+		annotation SummarizationSetBy = User
+
+	column 'Days since visit'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 55657310-5615-5576-b4a6-7de644d2bfb7
+		summarizeBy: none
+		sourceColumn: Days since visit
+
+		annotation SummarizationSetBy = User
+
+	column 'Lapsing share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 3ae4a03a-f10c-50e5-aaf9-ff4ba493a5d3
+		summarizeBy: none
+		sourceColumn: Lapsing share
+
+		annotation SummarizationSetBy = User
+
+	column 'Control rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 989e49d4-0eb8-56f9-9a35-53ef3844b13d
+		summarizeBy: none
+		sourceColumn: Control rate
+
+		annotation SummarizationSetBy = User
+
+	column 'SMS rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: bb41426e-283c-5f97-a984-c17cac9fcb4b
+		summarizeBy: none
+		sourceColumn: SMS rate
+
+		annotation SummarizationSetBy = User
+
+	column 'Segment lift value'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: f77c41f4-88b5-5aaf-8951-af79a6c7bbfa
+		summarizeBy: none
+		sourceColumn: Segment lift value
+
+		annotation SummarizationSetBy = User
+
+	column 'Lift 95% CI'
+		dataType: string
+		lineageTag: 42b9831b-8f7e-5786-b532-f9080ecf96cb
+		summarizeBy: none
+		sourceColumn: Lift 95% CI
+
+		annotation SummarizationSetBy = User
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    IsWeb = Text.StartsWith(DataFolder, "http"),
+				    Folder = Text.TrimEnd(DataFolder, {"\", "/"}) & (if IsWeb then "/" else "\"),
+				    Raw = if IsWeb then Web.Contents(Folder & "segments.csv") else File.Contents(Folder & "segments.csv"),
+				    Source = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Promoted, {"segment", "sort", "members", "spend", "visits", "days_since_visit", "lapsing", "control_rate", "sms_rate", "lift", "ci"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"segment", type text}, {"sort", Int64.Type}, {"members", Int64.Type}, {"spend", type number}, {"visits", type number}, {"days_since_visit", type number}, {"lapsing", type number}, {"control_rate", type number}, {"sms_rate", type number}, {"lift", type number}, {"ci", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"segment", "Segment"}, {"sort", "Segment order"}, {"members", "Segment members"}, {"spend", "Segment spend"}, {"visits", "Visits"}, {"days_since_visit", "Days since visit"}, {"lapsing", "Lapsing share"}, {"control_rate", "Control rate"}, {"sms_rate", "SMS rate"}, {"lift", "Segment lift value"}, {"ci", "Lift 95% CI"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

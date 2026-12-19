@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "Summary", "Segments", "Weekly", "Retention", "Balance", "Deciles", "Groups", "Gain", "Profit Grid", "Budget Choice", "Offer Choice", "measures_calc"]
+
+ref table Summary
+ref table Segments
+ref table Weekly
+ref table Retention
+ref table Balance
+ref table Deciles
+ref table Groups
+ref table Gain
+ref table 'Profit Grid'
+ref table 'Budget Choice'
+ref table 'Offer Choice'
+ref table measures_calc
+

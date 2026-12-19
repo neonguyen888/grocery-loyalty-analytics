@@ -1,0 +1,47 @@
+/// Decile 1 holds the clients with the highest predicted uplift.
+table Deciles
+	lineageTag: 8236a4d7-f23e-5224-8978-eb998a09c703
+
+	column Decile
+		dataType: int64
+		lineageTag: 7ce079ef-d5cf-5544-b15d-b28507ed0896
+		summarizeBy: none
+		sourceColumn: Decile
+
+		annotation SummarizationSetBy = User
+
+	column 'Decile predicted'
+		dataType: double
+		isHidden
+		lineageTag: 36db07f7-3307-56ee-951f-0bfb965f61c3
+		summarizeBy: none
+		sourceColumn: Decile predicted
+
+		annotation SummarizationSetBy = User
+
+	column 'Decile observed'
+		dataType: double
+		isHidden
+		lineageTag: 46b5a424-91f1-52e9-97ea-ac39cc71cf7e
+		summarizeBy: none
+		sourceColumn: Decile observed
+
+		annotation SummarizationSetBy = User
+
+	partition Deciles = m
+		mode: import
+		source =
+				let
+				    IsWeb = Text.StartsWith(DataFolder, "http"),
+				    Folder = Text.TrimEnd(DataFolder, {"\", "/"}) & (if IsWeb then "/" else "\"),
+				    Raw = if IsWeb then Web.Contents(Folder & "deciles.csv") else File.Contents(Folder & "deciles.csv"),
+				    Source = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Promoted, {"uplift_decile", "predicted", "lift"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"uplift_decile", Int64.Type}, {"predicted", type number}, {"lift", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"uplift_decile", "Decile"}, {"predicted", "Decile predicted"}, {"lift", "Decile observed"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

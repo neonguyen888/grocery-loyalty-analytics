@@ -1,0 +1,7 @@
+/// Where the CSVs from src/export_powerbi.py live: the GitHub copy by default, or a local
+/// data/powerbi folder. Change it in Transform data > Edit parameters, then refresh.
+expression DataFolder = "https://raw.githubusercontent.com/neonguyen888/grocery-loyalty-analytics/main/data/powerbi/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: df357ac2-74ab-51d4-9173-74bbc31fc9db
+
+	annotation PBI_ResultType = Text
+

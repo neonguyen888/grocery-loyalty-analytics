@@ -1,0 +1,31 @@
+/// What the offer costs, as a share of the basket.
+table 'Offer Choice'
+	lineageTag: d0c07d6e-8f54-5690-a2cf-8c8a403d1265
+
+	column Offer
+		dataType: string
+		lineageTag: f2a2cf02-f9bc-54d1-a376-cd8cedd45bd3
+		summarizeBy: none
+		sourceColumn: Offer
+		sortByColumn: 'Offer size'
+
+		annotation SummarizationSetBy = User
+
+	column 'Offer size'
+		dataType: int64
+		isHidden
+		lineageTag: a96636be-870b-5672-8921-0335db7e0678
+		summarizeBy: none
+		sourceColumn: Offer size
+
+		annotation SummarizationSetBy = User
+
+	partition 'Offer Choice' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Offer = text, #"Offer size" = Int64.Type], {{"No offer", 0}, {"1%", 100}, {"2%", 200}, {"3%", 300}, {"5%", 500}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

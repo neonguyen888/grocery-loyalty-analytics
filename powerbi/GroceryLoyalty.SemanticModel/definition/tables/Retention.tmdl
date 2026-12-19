@@ -1,0 +1,47 @@
+/// Share of each card-issue cohort still shopping, by 28-day period.
+table Retention
+	lineageTag: 75546e39-8686-5745-ab49-27d755e679c9
+
+	column 'Card issued'
+		dataType: string
+		lineageTag: 0ffa8870-5b1a-5fc4-a581-28fd0e24ebce
+		summarizeBy: none
+		sourceColumn: Card issued
+
+		annotation SummarizationSetBy = User
+
+	column Period
+		dataType: int64
+		lineageTag: 5c3df0fd-f6e5-5469-a020-32170acf0cf7
+		summarizeBy: none
+		sourceColumn: Period
+
+		annotation SummarizationSetBy = User
+
+	column 'Retention value'
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: b93592a4-a844-5075-af2f-7be796995783
+		summarizeBy: none
+		sourceColumn: Retention value
+
+		annotation SummarizationSetBy = User
+
+	partition Retention = m
+		mode: import
+		source =
+				let
+				    IsWeb = Text.StartsWith(DataFolder, "http"),
+				    Folder = Text.TrimEnd(DataFolder, {"\", "/"}) & (if IsWeb then "/" else "\"),
+				    Raw = if IsWeb then Web.Contents(Folder & "retention.csv") else File.Contents(Folder & "retention.csv"),
+				    Source = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Promoted, {"cohort", "period", "retention"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"cohort", type text}, {"period", Int64.Type}, {"retention", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"cohort", "Card issued"}, {"period", "Period"}, {"retention", "Retention value"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

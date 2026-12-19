@@ -1,0 +1,85 @@
+ranking,share_texted,share_of_extra_buyers
+Predicted uplift,0,0.000000
+Predicted uplift,5,0.172083
+Predicted uplift,10,0.259303
+Predicted uplift,15,0.348086
+Predicted uplift,20,0.399918
+Predicted uplift,25,0.481806
+Predicted uplift,30,0.534791
+Predicted uplift,35,0.591194
+Predicted uplift,40,0.633808
+Predicted uplift,45,0.693609
+Predicted uplift,50,0.736092
+Predicted uplift,55,0.742942
+Predicted uplift,60,0.768458
+Predicted uplift,65,0.776055
+Predicted uplift,70,0.798499
+Predicted uplift,75,0.822906
+Predicted uplift,80,0.852759
+Predicted uplift,85,0.887587
+Predicted uplift,90,0.917229
+Predicted uplift,95,0.960657
+Predicted uplift,100,1.000000
+Longest since last visit,0,0.000000
+Longest since last visit,5,0.046310
+Longest since last visit,10,0.112152
+Longest since last visit,15,0.185028
+Longest since last visit,20,0.243346
+Longest since last visit,25,0.304938
+Longest since last visit,30,0.369108
+Longest since last visit,35,0.442116
+Longest since last visit,40,0.514906
+Longest since last visit,45,0.577777
+Longest since last visit,50,0.606551
+Longest since last visit,55,0.646128
+Longest since last visit,60,0.688053
+Longest since last visit,65,0.738997
+Longest since last visit,70,0.782870
+Longest since last visit,75,0.797930
+Longest since last visit,80,0.860143
+Longest since last visit,85,0.898471
+Longest since last visit,90,0.918980
+Longest since last visit,95,0.967575
+Longest since last visit,100,1.000000
+Biggest spenders,0,0.000000
+Biggest spenders,5,0.022810
+Biggest spenders,10,0.044749
+Biggest spenders,15,0.055110
+Biggest spenders,20,0.071328
+Biggest spenders,25,0.078210
+Biggest spenders,30,0.112725
+Biggest spenders,35,0.157714
+Biggest spenders,40,0.182884
+Biggest spenders,45,0.254792
+Biggest spenders,50,0.296911
+Biggest spenders,55,0.336137
+Biggest spenders,60,0.408090
+Biggest spenders,65,0.456498
+Biggest spenders,70,0.519492
+Biggest spenders,75,0.573523
+Biggest spenders,80,0.645525
+Biggest spenders,85,0.690460
+Biggest spenders,90,0.763902
+Biggest spenders,95,0.858440
+Biggest spenders,100,1.000000
+Random,0,0.000000
+Random,5,0.050000
+Random,10,0.100000
+Random,15,0.150000
+Random,20,0.200000
+Random,25,0.250000
+Random,30,0.300000
+Random,35,0.350000
+Random,40,0.400000
+Random,45,0.450000
+Random,50,0.500000
+Random,55,0.550000
+Random,60,0.600000
+Random,65,0.650000
+Random,70,0.700000
+Random,75,0.750000
+Random,80,0.800000
+Random,85,0.850000
+Random,90,0.900000
+Random,95,0.950000
+Random,100,1.000000

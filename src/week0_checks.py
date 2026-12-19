@@ -20,6 +20,16 @@ def q(con, sql: str) -> pd.DataFrame:
     return pd.DataFrame(cur.fetchall(), columns=[c.name for c in cur.description])
 
 
+def balance_table(exp: pd.DataFrame) -> pd.DataFrame:
+    t, c = exp[exp.is_treated == 1], exp[exp.is_treated == 0]
+    return pd.DataFrame({
+        "feature": BALANCE_FEATURES,
+        "treated_mean": [t[f].astype(float).mean() for f in BALANCE_FEATURES],
+        "control_mean": [c[f].astype(float).mean() for f in BALANCE_FEATURES],
+        "smd": [smd(t[f].astype(float).tolist(), c[f].astype(float).tolist()) for f in BALANCE_FEATURES],
+    })
+
+
 def main() -> None:
     os.environ.setdefault("PGHOST", "localhost")
     os.environ.setdefault("PGDATABASE", "grocery_loyalty")
@@ -42,12 +52,7 @@ def main() -> None:
 
     n_t, n_c = int(exp.is_treated.sum()), int((1 - exp.is_treated).sum())
     t, c = exp[exp.is_treated == 1], exp[exp.is_treated == 0]
-    balance = pd.DataFrame({
-        "feature": BALANCE_FEATURES,
-        "treated_mean": [t[f].astype(float).mean() for f in BALANCE_FEATURES],
-        "control_mean": [c[f].astype(float).mean() for f in BALANCE_FEATURES],
-        "smd": [smd(t[f].astype(float).tolist(), c[f].astype(float).tolist()) for f in BALANCE_FEATURES],
-    })
+    balance = balance_table(exp)
     m = money.iloc[0].to_dict()
     m = {k: (float(v) if k in ("median_receipt", "lines_share") else int(v)) for k, v in m.items()}
     s = span.iloc[0]

@@ -1,0 +1,56 @@
+/// Behaviour before the send, texted against control.
+table Balance
+	lineageTag: 047349c3-f077-5af1-a7cc-4c2929b91871
+
+	column 'Before the SMS'
+		dataType: string
+		lineageTag: e9938d02-a802-5093-9fc4-603ec9a45472
+		summarizeBy: none
+		sourceColumn: Before the SMS
+
+		annotation SummarizationSetBy = User
+
+	column Texted
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 83ccaf67-00c3-5391-be5f-1b0c15b971e9
+		summarizeBy: none
+		sourceColumn: Texted
+
+		annotation SummarizationSetBy = User
+
+	column Control
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 93b19ae0-c19d-5bea-b4dc-47e67c7399ea
+		summarizeBy: none
+		sourceColumn: Control
+
+		annotation SummarizationSetBy = User
+
+	column SMD
+		dataType: double
+		formatString: 0.000
+		lineageTag: 43244f02-7862-5de7-b405-7a1ac5294aed
+		summarizeBy: none
+		sourceColumn: SMD
+
+		annotation SummarizationSetBy = User
+
+	partition Balance = m
+		mode: import
+		source =
+				let
+				    IsWeb = Text.StartsWith(DataFolder, "http"),
+				    Folder = Text.TrimEnd(DataFolder, {"\", "/"}) & (if IsWeb then "/" else "\"),
+				    Raw = if IsWeb then Web.Contents(Folder & "balance.csv") else File.Contents(Folder & "balance.csv"),
+				    Source = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Promoted, {"feature", "treated_mean", "control_mean", "smd"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"feature", type text}, {"treated_mean", type number}, {"control_mean", type number}, {"smd", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"feature", "Before the SMS"}, {"treated_mean", "Texted"}, {"control_mean", "Control"}, {"smd", "SMD"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,47 @@
+/// Share of all extra buyers reached by texting the top of each ranking.
+table Gain
+	lineageTag: fce8421f-4d47-5d9d-8de3-378139930ae4
+
+	column Ranking
+		dataType: string
+		lineageTag: 6f9b3594-c5ef-5470-82bf-327b347fd9bf
+		summarizeBy: none
+		sourceColumn: Ranking
+
+		annotation SummarizationSetBy = User
+
+	column 'Share texted (%)'
+		dataType: int64
+		lineageTag: 31e79e8d-bdb8-5c7d-b07b-b9b13a9f93b4
+		summarizeBy: none
+		sourceColumn: Share texted (%)
+
+		annotation SummarizationSetBy = User
+
+	column 'Extra buyers share'
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 1c467ad1-c114-5b8d-905a-84b1032c3772
+		summarizeBy: none
+		sourceColumn: Extra buyers share
+
+		annotation SummarizationSetBy = User
+
+	partition Gain = m
+		mode: import
+		source =
+				let
+				    IsWeb = Text.StartsWith(DataFolder, "http"),
+				    Folder = Text.TrimEnd(DataFolder, {"\", "/"}) & (if IsWeb then "/" else "\"),
+				    Raw = if IsWeb then Web.Contents(Folder & "gain.csv") else File.Contents(Folder & "gain.csv"),
+				    Source = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Promoted, {"ranking", "share_texted", "share_of_extra_buyers"}),
+				    Blanks = Table.ReplaceValue(Kept, "", null, Replacer.ReplaceValue, Table.ColumnNames(Kept)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"ranking", type text}, {"share_texted", Int64.Type}, {"share_of_extra_buyers", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"ranking", "Ranking"}, {"share_texted", "Share texted (%)"}, {"share_of_extra_buyers", "Extra buyers share"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

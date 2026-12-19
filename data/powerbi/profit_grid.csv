@@ -1,0 +1,551 @@
+send_list,profit,budget_pct,offer_bps
+Biggest spenders,86859.869107,10,0
+Expected profit,180314.821458,10,0
+Longest since last visit,31894.048038,10,0
+Predicted uplift,58154.879171,10,0
+Random,39501.991898,10,0
+Biggest spenders,85539.768917,20,0
+Expected profit,284467.729220,20,0
+Longest since last visit,110135.748924,20,0
+Predicted uplift,134755.877306,20,0
+Random,79003.983795,20,0
+Biggest spenders,97045.667953,30,0
+Expected profit,337519.330460,30,0
+Longest since last visit,184500.238030,30,0
+Predicted uplift,230338.426552,30,0
+Random,118505.975693,30,0
+Biggest spenders,130858.527398,40,0
+Expected profit,370093.529908,40,0
+Longest since last visit,265713.170196,40,0
+Predicted uplift,281217.341128,40,0
+Random,158007.967590,40,0
+Biggest spenders,168149.303876,50,0
+Expected profit,377943.692180,50,0
+Longest since last visit,330229.692807,50,0
+Predicted uplift,333028.323793,50,0
+Random,197509.959488,50,0
+Biggest spenders,232682.102264,60,0
+Expected profit,363126.410044,60,0
+Longest since last visit,348399.860824,60,0
+Predicted uplift,327978.436234,60,0
+Random,237011.951385,60,0
+Biggest spenders,267188.116596,70,0
+Expected profit,320204.386866,70,0
+Longest since last visit,353702.283418,70,0
+Predicted uplift,314014.483818,70,0
+Random,276513.943283,70,0
+Biggest spenders,315721.330038,80,0
+Expected profit,309439.758062,80,0
+Longest since last visit,390849.839589,80,0
+Predicted uplift,311223.578699,80,0
+Random,316015.935180,80,0
+Biggest spenders,326593.936796,90,0
+Expected profit,322024.293153,90,0
+Longest since last visit,366325.905851,90,0
+Predicted uplift,330786.921729,90,0
+Random,355517.927078,90,0
+Biggest spenders,395019.918975,100,0
+Expected profit,395019.918975,100,0
+Longest since last visit,395019.918975,100,0
+Predicted uplift,395019.918975,100,0
+Random,395019.918975,100,0
+Biggest spenders,15084.992484,10,50
+Expected profit,119864.638661,10,50
+Longest since last visit,13022.011136,10,50
+Predicted uplift,37918.322388,10,50
+Random,9530.656082,10,50
+Biggest spenders,-30942.865709,20,50
+Expected profit,191147.534910,20,50
+Longest since last visit,68419.114363,20,50
+Predicted uplift,87825.727643,20,50
+Random,19061.312163,20,50
+Biggest spenders,-55316.564986,30,50
+Expected profit,239267.952523,30,50
+Longest since last visit,118804.456058,30,50
+Predicted uplift,153558.805252,30,50
+Random,28591.968245,30,50
+Biggest spenders,-52768.327476,40,50
+Expected profit,240716.197431,40,50
+Longest since last visit,172970.987992,40,50
+Predicted uplift,173586.271288,40,50
+Random,38122.624326,40,50
+Biggest spenders,-43190.410795,50,50
+Expected profit,215960.061894,50,50
+Longest since last visit,206205.070855,50,50
+Predicted uplift,193824.243065,50,50
+Random,47653.280408,50,50
+Biggest spenders,-3475.313885,60,50
+Expected profit,154639.813598,60,50
+Longest since last visit,190283.189031,60,50
+Predicted uplift,157613.067423,60,50
+Random,57183.936490,60,50
+Biggest spenders,9825.051821,70,50
+Expected profit,127916.582918,70,50
+Longest since last visit,160084.833480,70,50
+Predicted uplift,111384.292593,70,50
+Random,66714.592571,70,50
+Biggest spenders,40072.575634,80,50
+Expected profit,92553.741629,80,50
+Longest since last visit,160322.613211,80,50
+Predicted uplift,75791.371691,80,50
+Random,76245.248653,80,50
+Biggest spenders,36494.633043,90,50
+Expected profit,69886.334407,90,50
+Longest since last visit,101004.799077,90,50
+Predicted uplift,62413.240722,90,50
+Random,85775.904734,90,50
+Biggest spenders,95306.560816,100,50
+Expected profit,95306.560816,100,50
+Longest since last visit,95306.560816,100,50
+Predicted uplift,95306.560816,100,50
+Random,95306.560816,100,50
+Biggest spenders,-56689.884139,10,100
+Expected profit,79371.938389,10,100
+Longest since last visit,-5850.025766,10,100
+Predicted uplift,17681.765606,10,100
+Random,-20440.679734,10,100
+Biggest spenders,-147425.500335,20,100
+Expected profit,125459.592164,20,100
+Longest since last visit,26702.479802,20,100
+Predicted uplift,40895.577980,20,100
+Random,-40881.359469,20,100
+Biggest spenders,-207678.797924,30,100
+Expected profit,128590.258502,30,100
+Longest since last visit,53108.674086,30,100
+Predicted uplift,76779.183951,30,100
+Random,-61322.039203,30,100
+Biggest spenders,-236395.182349,40,100
+Expected profit,119228.285624,40,100
+Longest since last visit,80228.805787,40,100
+Predicted uplift,65955.201447,40,100
+Random,-81762.718937,40,100
+Biggest spenders,-254530.125466,50,100
+Expected profit,105038.641725,50,100
+Longest since last visit,82180.448902,50,100
+Predicted uplift,54620.162338,50,100
+Random,-102203.398672,50,100
+Biggest spenders,-239632.730034,60,100
+Expected profit,25235.556063,60,100
+Longest since last visit,32166.517239,60,100
+Predicted uplift,-12752.301387,60,100
+Random,-122644.078406,60,100
+Biggest spenders,-247538.012955,70,100
+Expected profit,-43807.096460,70,100
+Longest since last visit,-33532.616458,70,100
+Predicted uplift,-91245.898631,70,100
+Random,-143084.758140,70,100
+Biggest spenders,-235576.178770,80,100
+Expected profit,-109752.934870,80,100
+Longest since last visit,-70204.613168,80,100
+Predicted uplift,-159640.835317,80,100
+Random,-163525.437875,80,100
+Biggest spenders,-253604.670709,90,100
+Expected profit,-157570.994606,90,100
+Longest since last visit,-164316.307698,90,100
+Predicted uplift,-205960.440285,90,100
+Random,-183966.117609,90,100
+Biggest spenders,-204406.797343,100,100
+Expected profit,-204406.797343,100,100
+Longest since last visit,-204406.797343,100,100
+Predicted uplift,-204406.797343,100,100
+Random,-204406.797343,100,100
+Biggest spenders,-128464.760762,10,150
+Expected profit,69038.022119,10,150
+Longest since last visit,-24722.062669,10,150
+Predicted uplift,-2554.791177,10,150
+Random,-50412.015550,10,150
+Biggest spenders,-263908.134961,20,150
+Expected profit,46530.450772,20,150
+Longest since last visit,-15014.154759,20,150
+Predicted uplift,-6034.571683,20,150
+Random,-100824.031101,20,150
+Biggest spenders,-360041.030863,30,150
+Expected profit,38371.144375,30,150
+Longest since last visit,-12587.107886,30,150
+Predicted uplift,-0.437349,30,150
+Random,-151236.046651,30,150
+Biggest spenders,-420022.037223,40,150
+Expected profit,9446.099788,40,150
+Longest since last visit,-12513.376418,40,150
+Predicted uplift,-41675.868394,40,150
+Random,-201648.062201,40,150
+Biggest spenders,-465869.840136,50,150
+Expected profit,-43426.435784,50,150
+Longest since last visit,-41844.173050,50,150
+Predicted uplift,-84583.918389,50,150
+Random,-252060.077751,50,150
+Biggest spenders,-475790.146183,60,150
+Expected profit,-149865.251712,60,150
+Longest since last visit,-125950.154554,60,150
+Predicted uplift,-183117.670198,60,150
+Random,-302472.093302,60,150
+Biggest spenders,-504901.077730,70,150
+Expected profit,-229622.630704,70,150
+Longest since last visit,-227150.066397,70,150
+Predicted uplift,-293876.089856,70,150
+Random,-352884.108852,70,150
+Biggest spenders,-511224.933174,80,150
+Expected profit,-313163.296087,80,150
+Longest since last visit,-300731.839546,80,150
+Predicted uplift,-395073.042325,80,150
+Random,-403296.124402,80,150
+Biggest spenders,-543703.974462,90,150
+Expected profit,-401680.292410,90,150
+Longest since last visit,-429637.414472,90,150
+Predicted uplift,-474334.121292,90,150
+Random,-453708.139952,90,150
+Biggest spenders,-504120.155503,100,150
+Expected profit,-504120.155503,100,150
+Longest since last visit,-504120.155503,100,150
+Predicted uplift,-504120.155503,100,150
+Random,-504120.155503,100,150
+Biggest spenders,-200239.637385,10,200
+Expected profit,30061.320958,10,200
+Longest since last visit,-43594.099571,10,200
+Predicted uplift,-22791.347959,10,200
+Random,-80383.351366,10,200
+Biggest spenders,-380390.769587,20,200
+Expected profit,-698.893707,20,200
+Longest since last visit,-56730.789320,20,200
+Predicted uplift,-52964.721347,20,200
+Random,-160766.702732,20,200
+Biggest spenders,-512403.263801,30,200
+Expected profit,-45500.538650,30,200
+Longest since last visit,-78282.889858,30,200
+Predicted uplift,-76780.058649,30,200
+Random,-241150.054099,30,200
+Biggest spenders,-603648.892096,40,200
+Expected profit,-99810.977614,40,200
+Longest since last visit,-105255.558622,40,200
+Predicted uplift,-149306.938235,40,200
+Random,-321533.405465,40,200
+Biggest spenders,-677209.554807,50,200
+Expected profit,-167336.213346,50,200
+Longest since last visit,-165868.795003,50,200
+Predicted uplift,-223787.999117,50,200
+Random,-401916.756831,50,200
+Biggest spenders,-711947.562331,60,200
+Expected profit,-243907.805377,60,200
+Longest since last visit,-284066.826346,60,200
+Predicted uplift,-353483.039009,60,200
+Random,-482300.108197,60,200
+Biggest spenders,-762264.142505,70,200
+Expected profit,-370852.822696,70,200
+Longest since last visit,-420767.516335,70,200
+Predicted uplift,-496506.281080,70,200
+Random,-562683.459563,70,200
+Biggest spenders,-786873.687578,80,200
+Expected profit,-499249.675301,80,200
+Longest since last visit,-531259.065924,80,200
+Predicted uplift,-630505.249333,80,200
+Random,-643066.810930,80,200
+Biggest spenders,-833803.278215,90,200
+Expected profit,-645320.649746,90,200
+Longest since last visit,-694958.521246,90,200
+Predicted uplift,-742707.802299,90,200
+Random,-723450.162296,90,200
+Biggest spenders,-803833.513662,100,200
+Expected profit,-803833.513662,100,200
+Longest since last visit,-803833.513662,100,200
+Predicted uplift,-803833.513662,100,200
+Random,-803833.513662,100,200
+Biggest spenders,-272014.514008,10,250
+Expected profit,-18464.319722,10,250
+Longest since last visit,-62466.136473,10,250
+Predicted uplift,-43027.904742,10,250
+Random,-110354.687182,10,250
+Biggest spenders,-496873.404213,20,250
+Expected profit,-29250.303437,20,250
+Longest since last visit,-98447.423881,20,250
+Predicted uplift,-99894.871010,20,250
+Random,-220709.374364,20,250
+Biggest spenders,-664765.496739,30,250
+Expected profit,-99002.260599,30,250
+Longest since last visit,-143978.671830,30,250
+Predicted uplift,-153559.679949,30,250
+Random,-331064.061546,30,250
+Biggest spenders,-787275.746970,40,250
+Expected profit,-190660.275998,40,250
+Longest since last visit,-197997.740827,40,250
+Predicted uplift,-256938.008075,40,250
+Random,-441418.748728,40,250
+Biggest spenders,-888549.269478,50,250
+Expected profit,-283383.681540,50,250
+Longest since last visit,-289893.416955,50,250
+Predicted uplift,-362992.079844,50,250
+Random,-551773.435911,50,250
+Biggest spenders,-948104.978480,60,250
+Expected profit,-397905.896970,60,250
+Longest since last visit,-442183.498138,60,250
+Predicted uplift,-523848.407819,60,250
+Random,-662128.123093,60,250
+Biggest spenders,-1019627.207280,70,250
+Expected profit,-533062.288430,70,250
+Longest since last visit,-614384.966274,70,250
+Predicted uplift,-699136.472304,70,250
+Random,-772482.810275,70,250
+Biggest spenders,-1062522.441982,80,250
+Expected profit,-678222.770350,80,250
+Longest since last visit,-761786.292302,80,250
+Predicted uplift,-865937.456341,80,250
+Random,-882837.497457,80,250
+Biggest spenders,-1123902.581967,90,250
+Expected profit,-878234.594829,90,250
+Longest since last visit,-960279.628021,90,250
+Predicted uplift,-1011081.483306,90,250
+Random,-993192.184639,90,250
+Biggest spenders,-1103546.871821,100,250
+Expected profit,-1103546.871821,100,250
+Longest since last visit,-1103546.871821,100,250
+Predicted uplift,-1103546.871821,100,250
+Random,-1103546.871821,100,250
+Biggest spenders,-343789.390631,10,300
+Expected profit,-26764.786668,10,300
+Longest since last visit,-81338.173375,10,300
+Predicted uplift,-63264.461524,10,300
+Random,-140326.022998,10,300
+Biggest spenders,-613356.038840,20,300
+Expected profit,-78058.735104,20,300
+Longest since last visit,-140164.058442,20,300
+Predicted uplift,-146825.020673,20,300
+Random,-280652.045996,20,300
+Biggest spenders,-817127.729678,30,300
+Expected profit,-147574.307255,30,300
+Longest since last visit,-209674.453801,30,300
+Predicted uplift,-230339.301249,30,300
+Random,-420978.068994,30,300
+Biggest spenders,-970902.601843,40,300
+Expected profit,-273806.682858,40,300
+Longest since last visit,-290739.923031,40,300
+Predicted uplift,-364569.077916,40,300
+Random,-561304.091992,40,300
+Biggest spenders,-1099888.984149,50,300
+Expected profit,-382189.775647,50,300
+Longest since last visit,-413918.038908,50,300
+Predicted uplift,-502196.160571,50,300
+Random,-701630.114990,50,300
+Biggest spenders,-1184262.394629,60,300
+Expected profit,-510122.356951,60,300
+Longest since last visit,-600300.169931,60,300
+Predicted uplift,-694213.776630,60,300
+Random,-841956.137988,60,300
+Biggest spenders,-1276990.272055,70,300
+Expected profit,-682631.457391,70,300
+Longest since last visit,-808002.416212,70,300
+Predicted uplift,-901766.663529,70,300
+Random,-982282.160986,70,300
+Biggest spenders,-1338171.196386,80,300
+Expected profit,-865283.212723,80,300
+Longest since last visit,-992313.518681,80,300
+Predicted uplift,-1101369.663349,80,300
+Random,-1122608.183984,80,300
+Biggest spenders,-1414001.885720,90,300
+Expected profit,-1089130.392968,90,300
+Longest since last visit,-1225600.734795,90,300
+Predicted uplift,-1279455.164314,90,300
+Random,-1262934.206982,90,300
+Biggest spenders,-1403260.229980,100,300
+Expected profit,-1403260.229980,100,300
+Longest since last visit,-1403260.229980,100,300
+Predicted uplift,-1403260.229980,100,300
+Random,-1403260.229980,100,300
+Biggest spenders,-415564.267255,10,350
+Expected profit,-56315.539306,10,350
+Longest since last visit,-100210.210277,10,350
+Predicted uplift,-83501.018307,10,350
+Random,-170297.358814,10,350
+Biggest spenders,-729838.673466,20,350
+Expected profit,-105668.795504,20,350
+Longest since last visit,-181880.693002,20,350
+Predicted uplift,-193755.170336,20,350
+Random,-340594.717628,20,350
+Biggest spenders,-969489.962616,30,350
+Expected profit,-195461.957603,30,350
+Longest since last visit,-275370.235773,30,350
+Predicted uplift,-307118.922549,30,350
+Random,-510892.076442,30,350
+Biggest spenders,-1154529.456717,40,350
+Expected profit,-333351.012329,40,350
+Longest since last visit,-383482.105236,40,350
+Predicted uplift,-472200.147757,40,350
+Random,-681189.435256,40,350
+Biggest spenders,-1311228.698820,50,350
+Expected profit,-486474.130911,50,350
+Longest since last visit,-537942.660860,50,350
+Predicted uplift,-641400.241299,50,350
+Random,-851486.794070,50,350
+Biggest spenders,-1420419.810777,60,350
+Expected profit,-614090.177966,60,350
+Longest since last visit,-758416.841723,60,350
+Predicted uplift,-864579.145441,60,350
+Random,-1021784.152884,60,350
+Biggest spenders,-1534353.336830,70,350
+Expected profit,-829293.028167,70,350
+Longest since last visit,-1001619.866150,70,350
+Predicted uplift,-1104396.854753,70,350
+Random,-1192081.511698,70,350
+Biggest spenders,-1613819.950791,80,350
+Expected profit,-1036080.737220,80,350
+Longest since last visit,-1222840.745059,80,350
+Predicted uplift,-1336801.870356,80,350
+Random,-1362378.870512,80,350
+Biggest spenders,-1704101.189472,90,350
+Expected profit,-1321542.754833,90,350
+Longest since last visit,-1490921.841569,90,350
+Predicted uplift,-1547828.845321,90,350
+Random,-1532676.229326,90,350
+Biggest spenders,-1702973.588140,100,350
+Expected profit,-1702973.588140,100,350
+Longest since last visit,-1702973.588140,100,350
+Predicted uplift,-1702973.588140,100,350
+Random,-1702973.588140,100,350
+Biggest spenders,-487339.143878,10,400
+Expected profit,-63854.568090,10,400
+Longest since last visit,-119082.247179,10,400
+Predicted uplift,-103737.575089,10,400
+Random,-200268.694630,10,400
+Biggest spenders,-846321.308092,20,400
+Expected profit,-130631.478781,20,400
+Longest since last visit,-223597.327563,20,400
+Predicted uplift,-240685.320000,20,400
+Random,-400537.389260,20,400
+Biggest spenders,-1121852.195555,30,400
+Expected profit,-245273.844454,30,400
+Longest since last visit,-341066.017745,30,400
+Predicted uplift,-383898.543849,30,400
+Random,-600806.083890,30,400
+Biggest spenders,-1338156.311590,40,400
+Expected profit,-393379.843350,40,400
+Longest since last visit,-476224.287441,40,400
+Predicted uplift,-579831.217598,40,400
+Random,-801074.778520,40,400
+Biggest spenders,-1522568.413491,50,400
+Expected profit,-556319.991948,50,400
+Longest since last visit,-661967.282813,50,400
+Predicted uplift,-780604.322026,50,400
+Random,-1001343.473150,50,400
+Biggest spenders,-1656577.226926,60,400
+Expected profit,-730530.798058,60,400
+Longest since last visit,-916533.513516,60,400
+Predicted uplift,-1034944.514252,60,400
+Random,-1201612.167779,60,400
+Biggest spenders,-1791716.401605,70,400
+Expected profit,-964473.513580,70,400
+Longest since last visit,-1195237.316089,70,400
+Predicted uplift,-1307027.045977,70,400
+Random,-1401880.862409,70,400
+Biggest spenders,-1889468.705195,80,400
+Expected profit,-1232027.635479,80,400
+Longest since last visit,-1453367.971437,80,400
+Predicted uplift,-1572234.077364,80,400
+Random,-1602149.557039,80,400
+Biggest spenders,-1994200.493225,90,400
+Expected profit,-1538515.124352,90,400
+Longest since last visit,-1756242.948343,90,400
+Predicted uplift,-1816202.526328,90,400
+Random,-1802418.251669,90,400
+Biggest spenders,-2002686.946299,100,400
+Expected profit,-2002686.946299,100,400
+Longest since last visit,-2002686.946299,100,400
+Predicted uplift,-2002686.946299,100,400
+Random,-2002686.946299,100,400
+Biggest spenders,-559114.020501,10,450
+Expected profit,-59388.558740,10,450
+Longest since last visit,-137954.284081,10,450
+Predicted uplift,-123974.131872,10,450
+Random,-230240.030446,10,450
+Biggest spenders,-962803.942718,20,450
+Expected profit,-149974.391058,20,450
+Longest since last visit,-265313.962124,20,450
+Predicted uplift,-287615.469663,20,450
+Random,-460480.060892,20,450
+Biggest spenders,-1274214.428493,30,450
+Expected profit,-289364.224649,30,450
+Longest since last visit,-406761.799717,30,450
+Predicted uplift,-460678.165149,30,450
+Random,-690720.091337,30,450
+Biggest spenders,-1521783.166463,40,450
+Expected profit,-446875.866305,40,450
+Longest since last visit,-568966.469645,40,450
+Predicted uplift,-687462.287439,40,450
+Random,-920960.121783,40,450
+Biggest spenders,-1733908.128161,50,450
+Expected profit,-648153.315677,50,450
+Longest since last visit,-785991.904766,50,450
+Predicted uplift,-919808.402753,50,450
+Random,-1151200.152229,50,450
+Biggest spenders,-1892734.643075,60,450
+Expected profit,-847432.169742,60,450
+Longest since last visit,-1074650.185308,60,450
+Predicted uplift,-1205309.883062,60,450
+Random,-1381440.182675,60,450
+Biggest spenders,-2049079.466380,70,450
+Expected profit,-1106179.129800,70,450
+Longest since last visit,-1388854.766027,70,450
+Predicted uplift,-1509657.237202,70,450
+Random,-1611680.213121,70,450
+Biggest spenders,-2165117.459599,80,450
+Expected profit,-1402061.251562,80,450
+Longest since last visit,-1683895.197815,80,450
+Predicted uplift,-1807666.284372,80,450
+Random,-1841920.243567,80,450
+Biggest spenders,-2284299.796978,90,450
+Expected profit,-1754673.609812,90,450
+Longest since last visit,-2021564.055118,90,450
+Predicted uplift,-2084576.207335,90,450
+Random,-2072160.274012,90,450
+Biggest spenders,-2302400.304458,100,450
+Expected profit,-2302400.304458,100,450
+Longest since last visit,-2302400.304458,100,450
+Predicted uplift,-2302400.304458,100,450
+Random,-2302400.304458,100,450
+Biggest spenders,-630888.897124,10,500
+Expected profit,-66021.703430,10,500
+Longest since last visit,-156826.320983,10,500
+Predicted uplift,-144210.688654,10,500
+Random,-260211.366262,10,500
+Biggest spenders,-1079286.577344,20,500
+Expected profit,-154817.658094,20,500
+Longest since last visit,-307030.596685,20,500
+Predicted uplift,-334545.619326,20,500
+Random,-520422.732524,20,500
+Biggest spenders,-1426576.661432,30,500
+Expected profit,-322584.133069,30,500
+Longest since last visit,-472457.581689,30,500
+Predicted uplift,-537457.786449,30,500
+Random,-780634.098785,30,500
+Biggest spenders,-1705410.021337,40,500
+Expected profit,-490662.366489,40,500
+Longest since last visit,-661708.651850,40,500
+Predicted uplift,-795093.357279,40,500
+Random,-1040845.465047,40,500
+Biggest spenders,-1945247.842832,50,500
+Expected profit,-705774.272739,50,500
+Longest since last visit,-910016.526718,50,500
+Predicted uplift,-1059012.483481,50,500
+Random,-1301056.831309,50,500
+Biggest spenders,-2128892.059223,60,500
+Expected profit,-951107.058410,60,500
+Longest since last visit,-1232766.857101,60,500
+Predicted uplift,-1375675.251873,60,500
+Random,-1561268.197571,60,500
+Biggest spenders,-2306442.531156,70,500
+Expected profit,-1242313.568723,70,500
+Longest since last visit,-1582472.215966,70,500
+Predicted uplift,-1712287.428426,70,500
+Random,-1821479.563832,70,500
+Biggest spenders,-2440766.214003,80,500
+Expected profit,-1580014.858918,80,500
+Longest since last visit,-1914422.424194,80,500
+Predicted uplift,-2043098.491380,80,500
+Random,-2081690.930094,80,500
+Biggest spenders,-2574399.100730,90,500
+Expected profit,-1975002.248376,90,500
+Longest since last visit,-2286885.161892,90,500
+Predicted uplift,-2352949.888342,90,500
+Random,-2341902.296356,90,500
+Biggest spenders,-2602113.662618,100,500
+Expected profit,-2602113.662618,100,500
+Longest since last visit,-2602113.662618,100,500
+Predicted uplift,-2602113.662618,100,500
+Random,-2602113.662618,100,500

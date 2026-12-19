@@ -1,0 +1,31 @@
+/// Share of members texted, picked on the budget page.
+table 'Budget Choice'
+	lineageTag: e0f406b6-c610-5235-813d-dbaaa124e7e2
+
+	column Budget
+		dataType: string
+		lineageTag: 4116977d-d432-5275-bdcd-914c8ea94ae1
+		summarizeBy: none
+		sourceColumn: Budget
+		sortByColumn: 'Budget pct'
+
+		annotation SummarizationSetBy = User
+
+	column 'Budget pct'
+		dataType: int64
+		isHidden
+		lineageTag: 382a98cc-be20-5e82-8505-7a08c2636bca
+		summarizeBy: none
+		sourceColumn: Budget pct
+
+		annotation SummarizationSetBy = User
+
+	partition 'Budget Choice' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Budget = text, #"Budget pct" = Int64.Type], {{"10%", 10}, {"20%", 20}, {"30%", 30}, {"50%", 50}, {"70%", 70}, {"100%", 100}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
