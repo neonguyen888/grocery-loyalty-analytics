@@ -42,12 +42,9 @@ def main() -> None:
         weekly = weekly_shoppers(con)
         retention = q(con, "select cohort_quarter, period, active_clients, retention::float from marts.mart_retention_cohort order by 1, 2")
         grid = q(con, "select send_list, budget, offer, profit from analysis.profit_grid order by offer, budget, send_list")
-        # chart-only aggregates: visits per member, members and spend by R and F score
-        visits = q(con, """select least(frequency, 100) as visits, count(*) as members
-                           from marts.mart_client_rfm group by 1 order by 1""")  # 100+ visits in one bar
+        # chart-only aggregate: members and spend by R and F score
         rf = q(con, """select r_score, f_score, count(*) as members, avg(monetary)::float as avg_spend
                        from marts.mart_client_rfm group by 1, 2""")
-        spend = q(con, "select monetary::float as spend from marts.mart_client_rfm order by 1 desc").spend
         exp = q(con, """select e.*, e.purchased_after as y, r.segment, r.r_score, r.f_score, u.uplift, u.uplift_decile, u.client_group
                         from marts.mart_experiment e
                         join marts.mart_client_rfm r using (client_id)
@@ -74,15 +71,10 @@ def main() -> None:
             gain.append((name, share, extra / (curve[-1] * len(exp) / texted[-1])))
     gain += [("Random", share, share / 100) for share in range(0, 101, 5)]
 
-    # Lorenz curve: share of all spend held by the top x% of members
-    top_share = spend.cumsum() / spend.sum()
-    lorenz = pd.DataFrame({"members_pct": range(0, 101),
-                           "spend_share": [0.0] + [top_share.iloc[round(p / 100 * len(spend)) - 1] for p in range(1, 101)]})
     # SMS lift in each R x F cell
     exp["rf"] = exp.r_score.astype(str) + "-" + exp.f_score.astype(str)
     rf_lift = points(lift_by(exp, "rf"))
     rf_lift[["r_score", "f_score"]] = rf_lift.rf.str.split("-", expand=True).astype(int)
-    counts, edges = np.histogram(np.clip(100 * exp.uplift, -10, 29.9), bins=np.arange(-10, 30.5, 1))  # ends hold the tails
 
     summary = {
         "members": rfm.members, "receipts": totals.receipts, "days": totals.days, "lapsing": rfm.lapsing,
@@ -106,9 +98,7 @@ def main() -> None:
             predicted=100 * exp.groupby("uplift_decile").uplift.mean().to_numpy()),
         "groups": points(lift_by(exp, "client_group")).sort_values("clients", ascending=False),
         "gain": pd.DataFrame(gain, columns=["ranking", "share_texted", "share_of_extra_buyers"]),
-        "visits": visits, "lorenz": lorenz,
         "rf": rf.merge(rf_lift.drop(columns=["rf", "clients"]), on=["r_score", "f_score"], how="left"),
-        "uplift_hist": pd.DataFrame({"uplift_from": edges[:-1], "members": counts}),
         # whole numbers, so slicer choices match exactly
         "profit_grid": grid.assign(budget_pct=(100 * grid.budget).round().astype(int),
                                    offer_bps=(10_000 * grid.offer).round().astype(int)).drop(columns=["budget", "offer"]),

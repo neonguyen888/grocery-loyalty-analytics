@@ -34,7 +34,7 @@ Limits on the money figures:
 - I added the expected-profit ranking after a first run showed that ranking on uplift alone ignores basket size. Its lead needs confirming on a new campaign.
 - The models overstate profit: the members they expected to bring 507k brought 366k.
 
-[Full report with all 18 charts](reports/report.md), each with a note on what it shows. Tables: [customers and the SMS test](reports/q1_q3_findings.md), [uplift and profit](reports/q4_q5_findings.md). One page for the CRM lead: [memo](reports/memo.md).
+[Full report with all 13 charts](reports/report.md), each with a note on what it shows. Tables: [customers and the SMS test](reports/q1_q3_findings.md), [uplift and profit](reports/q4_q5_findings.md). One page for the CRM lead: [memo](reports/memo.md).
 
 ## Power BI dashboard
 
@@ -117,7 +117,7 @@ src/
   q1_q3_report.py   writes reports/q1_q3_findings.md
   q4_q5_report.py   uplift model and profit; writes reports/q4_q5_findings.md and the analysis schema
   export_powerbi.py writes the aggregate CSVs in data/powerbi, for the dashboard and charts
-  charts.py         draws the 18 charts in reports/report.md
+  charts.py         draws the 13 charts in reports/report.md
   replay.py         sets up the daily replay and loads one day
 airflow/
   dags/             grocery_replay: load_day, check_day, dbt_build

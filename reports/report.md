@@ -8,15 +8,7 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 
 ![Share of members and spend by segment](figures/q1_spend_concentration.png)
 
-**What it tells us.** Spend is concentrated. Champions, who visited about 38 times in 118 days, are 29% of members and bring 49% of spend. Hibernating members are the mirror image: 23% of members, 9% of spend. Ranked by spend alone, the top 20% of members bring 51% of it. A team that values members by spend will put Champions first on every list. Q3 shows why that is the wrong list for an SMS.
-
-![Lorenz curve of spend](figures/q1_lorenz.png)
-
-**What it tells us.** The same concentration, member by member. The 1% who spend most bring 7% of all spend, the top 20% bring 51% and the top half 82%. If everyone spent the same, the curve would sit on the dashed line. A few heavy shoppers carry a lot of the revenue, which is why losing them would hurt, and why it is tempting, and wrong for an SMS, to text them first.
-
-![Visits per member](figures/q1_visits.png)
-
-**What it tells us.** The typical member is a regular. Half visited 15 times or fewer in 118 days, about once a week, and the curve has a long tail of people who shop almost daily (0.5% of members have 100 or more receipts). Very few members came only once or twice, which fits a sample of members who were active around the SMS date.
+**What it tells us.** Spend is concentrated. Champions, who visited about 38 times in 118 days, are 29% of members and bring 49% of spend. Hibernating members are the mirror image: 23% of members, 9% of spend. Ranked by spend alone, the top 20% of members bring 51% of it and the top half 82%. A team that values members by spend will put Champions first on every list. Q3 shows why that is the wrong list for an SMS.
 
 ![Members and spend by recency and frequency score](figures/q1_rf_spend.png)
 
@@ -32,9 +24,7 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 
 **What it tells us.** Each row is a group of members by the quarter their card was issued; each cell is the share of those active in the first 28 days who shopped again in a later 28-day period. About 91% did in each of the next two periods, then 98.7% in the last one. All seven cohorts, from cards issued in 2017 to late 2018, follow the same shape. Older cards hold on a little better: 93% for cards from spring 2017, about 90% for 2018 cards. The climb at the end is the sampling effect from the chart above. Lapsed customers do not come back on their own like that.
 
-![Lapsing members by segment](figures/q2_lapsing.png)
-
-**What it tells us.** 95% of gaps between two visits are 17 days or shorter, so a member silent for longer is marked as lapsing: 22,315 members, 5.6% of the base. They all sit in two segments, 18% of Hibernating and 10% of At risk. That is partly by construction, since both segments are defined by low recency. The useful part is the size: 5.6% is a short list for a win-back campaign.
+Members silent for longer than 95% of normal gaps between visits (17 days) are marked as lapsing: 22,315 members, 5.6% of the base, all in the At risk and Hibernating segments. That is a short list for a win-back campaign.
 
 ## Q3: did the SMS work?
 
@@ -46,19 +36,15 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 
 **What it tells us.** 63.65% of texted members bought afterwards, against 60.33% of the rest: a lift of 3.32 points, 95% CI 2.90 to 3.75. CUPED, which adjusts for each member's visits before the send, gives 3.20 points with an interval 6.6% narrower. The two estimates agree, as they should when the split is random. One extra buyer for every 30 texts.
 
-![Purchase rate by segment](figures/q3_rate_by_segment.png)
-
-**What it tells us.** Every segment bought more when texted, but the starting points differ a lot. 87% of Champions bought without any SMS; 31% of Hibernating members did. A segment that already buys at 87% has little room to move.
-
 ![Lift by segment](figures/q3_lift_by_segment.png)
 
-**What it tells us.** This is the finding the project is named after. The SMS added 1.7 points for Champions and 4.5 points for Hibernating members, 2.7 times as much, and the two intervals do not overlap. Neighbouring segments do overlap, so the segments only give a rough order. The uplift model in Q4 ranks individual members instead.
+**What it tells us.** This is the finding the project is named after. 87% of Champions bought without any SMS, so there was little room to move them: the SMS added 1.7 points. Only 31% of Hibernating members bought without it, and the SMS added 4.5 points, 2.7 times as much. The two intervals do not overlap, and every segment bought more when texted. Neighbouring segments do overlap, so the segments only give a rough order. The uplift model in Q4 ranks individual members instead.
 
 ## Q4: which members does the SMS move?
 
 ![Predicted and observed lift by decile](figures/q4_deciles.png)
 
-**What it tells us.** Two gradient-boosted models, one trained on texted members and one on the control group, predict each member's chance of buying with and without the SMS. The difference is predicted uplift. Every member is scored by models that never saw them. Sorted into deciles, the top 10% lift 8.6 points against 11.4 predicted, so the model finds the right people and somewhat overstates how much they move. At the bottom it is wrong: it expects the SMS to put decile 10 off (-2.2 points), and those members actually bought 2.6 points more.
+**What it tells us.** Two gradient-boosted models, one trained on texted members and one on the control group, predict each member's chance of buying with and without the SMS. The difference is predicted uplift. Every member is scored by models that never saw them. Sorted into deciles, the top 10% lift 8.6 points against 11.4 predicted, so the model finds the right people and somewhat overstates how much they move. At the bottom it is wrong: it expects the SMS to hurt 16% of members, decile 10 most of all (-2.2 points), and those members actually bought 2.6 points more. Its high predictions are the useful part.
 
 ![Share of extra buyers reached by each ranking](figures/q4_gain.png)
 
@@ -67,10 +53,6 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 ![Lift in the four textbook groups](figures/q4_groups.png)
 
 **What it tells us.** The usual uplift picture splits members into persuadables, sure things, lost causes and "do not disturb". Persuadables (14,234 members) lift 7.0 points, more than twice the sure things. Only 676 members land in "do not disturb", and their interval runs from -9.9 to +5.2, so there is no sign of a group the SMS puts off buying.
-
-![Predicted uplift across members](figures/q4_uplift_hist.png)
-
-**What it tells us.** The model's predictions spread from about -10 to +30 points, with most members between 0 and +5. It expects the SMS to hurt 16% of members (the orange bars). The decile chart above says it is wrong about that: the members it expects to be hurt still bought more when texted. Its high predictions are the useful part; its negative ones are noise.
 
 ![SMS lift by recency and frequency score](figures/q4_rf_lift.png)
 

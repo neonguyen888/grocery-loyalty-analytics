@@ -101,37 +101,6 @@ def spend_concentration():
     save(fig, "q1_spend_concentration.png")
 
 
-def lorenz():
-    d = read("lorenz")
-    at = d.set_index("members_pct").spend_share * 100
-    fig, ax = figure(f"The top 20% of members bring {at[20]:.0f}% of spend, the top half {at[50]:.0f}%",
-                     "Cumulative share of spend, members ordered from the biggest spender down, %")
-    ax.plot(d.members_pct, d.spend_share * 100, color=GREEN, lw=2.6)
-    ax.plot([0, 100], [0, 100], color=GREY, lw=1, ls="--")
-    ax.text(62, 55, "if everyone spent the same", color=INK2, fontsize=9, rotation=33)
-    for p in (20, 50):
-        ax.plot(p, at[p], "o", color=GREEN, ms=7, mec="white", mew=1.5)
-        ax.annotate(f"top {p}%: {at[p]:.0f}% of spend", (p, at[p]), xytext=(8, -16), textcoords="offset points", fontsize=9, color=INK)
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 102)
-    fig.subplots_adjust(left=0.08)
-    save(fig, "q1_lorenz.png")
-
-
-def visits_hist():
-    v = read("visits")
-    median = v.visits[v.members.cumsum() >= v.members.sum() / 2].iloc[0]
-    fig, ax = figure(f"Half of members visited {median} times or fewer in 118 days",
-                     "Members by number of receipts in the period; the last bar holds 100 or more")
-    ax.bar(v.visits, v.members / 1000, width=0.85, color=GREEN)
-    ax.axvline(median, color=ORANGE, lw=1.2, ls="--")
-    ax.text(median, v.members.max() / 1000, f"  median {median}", color=INK, fontsize=9, va="top")
-    ax.set_xlabel("receipts per member", fontsize=9.5, color=INK2)
-    ax.set_ylabel("members, thousands", fontsize=9.5, color=INK2)
-    fig.subplots_adjust(left=0.09)
-    save(fig, "q1_visits.png")
-
-
 def rf_spend():
     rf = read("rf")
     spend = rf.pivot(index="r_score", columns="f_score", values="avg_spend").sort_index(ascending=False)
@@ -174,15 +143,6 @@ def retention():
     save(fig, "q2_retention.png")
 
 
-def lapsing():
-    s = read("segments").sort_values("lapsing", ascending=False)
-    fig, ax = figure("Lapsing members sit only in At risk and Hibernating",
-                     "Share of each segment with no visit for longer than 95% of gaps between visits (17 days), %")
-    hbars(ax, s.segment, s.lapsing * 100, [ORANGE if v > 0 else GREY for v in s.lapsing], lambda v: f"{v:.1f}%")
-    save(fig, "q2_lapsing.png")
-
-
-# ---- Q3: did the SMS work
 def balance():
     b = read("balance")
     fig, ax = figure("The two groups looked the same before the SMS",
@@ -209,21 +169,6 @@ def test_result():
     ax.set_xlim(0, 4.5)
     fig.subplots_adjust(top=0.72, bottom=0.18)
     save(fig, "q3_test_result.png")
-
-
-def rate_by_segment():
-    s = read("segments").sort_values("sort")
-    fig, ax = figure("Every segment bought more when texted",
-                     "Share who bought after the send, held back against texted, %")
-    x = range(len(s))
-    ax.bar([i - 0.2 for i in x], s.control_rate * 100, 0.38, color=GREY, label="Held back")
-    ax.bar([i + 0.2 for i in x], s.sms_rate * 100, 0.38, color=GREEN, label="Texted")
-    for i, (c, t) in enumerate(zip(s.control_rate, s.sms_rate)):
-        ax.text(i + 0.2, t * 100 + 1, f"{t * 100:.0f}", ha="center", fontsize=8.5, color=INK)
-    ax.set_xticks(list(x), [n.replace(" or ", "\nor ").replace("Needs ", "Needs\n") for n in s.segment])
-    ax.legend(frameon=False, fontsize=9, ncol=2, loc="upper right")
-    fig.subplots_adjust(left=0.08, bottom=0.17)
-    save(fig, "q3_rate_by_segment.png")
 
 
 def lift_by_segment():
@@ -292,20 +237,6 @@ def rf_lift():
     save(fig, "q4_rf_lift.png")
 
 
-def uplift_hist():
-    u = read("uplift_hist")
-    negative = u[u.uplift_from < 0].members.sum() / u.members.sum() * 100
-    fig, ax = figure(f"The model expects the SMS to hurt {negative:.0f}% of members; the test says it does not",
-                     "Members by predicted uplift, 1-point bins; the end bars hold everything beyond -10 and +30")
-    ax.bar(u.uplift_from + 0.5, u.members / 1000, width=0.9, color=[ORANGE if x < 0 else GREEN for x in u.uplift_from])
-    ax.axvline(0, color=INK, lw=0.8)
-    ax.set_xlabel("predicted uplift, points", fontsize=9.5, color=INK2)
-    ax.set_ylabel("members, thousands", fontsize=9.5, color=INK2)
-    fig.subplots_adjust(left=0.09)
-    save(fig, "q4_uplift_hist.png")
-
-
-# ---- Q5: which list pays
 def break_even():
     d = read("profit_grid")
     d = d[(d.budget_pct == 100) & (d.send_list == "Random")].sort_values("offer_bps")
@@ -341,9 +272,8 @@ def profit_by_budget():
     save(fig, "q5_profit_by_budget.png")
 
 
-CHARTS = [spend_concentration, lorenz, visits_hist, rf_spend, weekly_shoppers, retention, lapsing,
-          balance, test_result, rate_by_segment, lift_by_segment, deciles, uplift_hist, gain, groups, rf_lift,
-          break_even, profit_by_budget]
+CHARTS = [spend_concentration, rf_spend, weekly_shoppers, retention, balance, test_result, lift_by_segment,
+          deciles, gain, groups, rf_lift, break_even, profit_by_budget]
 
 if __name__ == "__main__":
     for chart in CHARTS:
