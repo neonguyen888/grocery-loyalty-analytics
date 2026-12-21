@@ -318,7 +318,7 @@ table measures_calc
 		displayFolder: Budget
 		lineageTag: 9a625ebb-dee0-5a75-be48-ee44fe576331
 
-	measure 'List Colour' = SWITCH(SELECTEDVALUE('Profit Grid'[Send list]), "Expected profit", "#2E7D5B", "Predicted uplift", "#3B76A8", "Longest since last visit", "#B07A10", "Random", "#9DAAA2", "Biggest spenders", "#C2561A")
+	measure 'List Colour' = SWITCH(SELECTEDVALUE('Profit Grid'[Send list]), "Expected profit", "#1A8A5A", "Predicted uplift", "#3C5CC8", "Longest since last visit", "#A8327F", "Random", "#9DAAA2", "Biggest spenders", "#E0601F")
 		displayFolder: Budget
 		lineageTag: 46e46e92-934f-5da0-be33-fd54438961d2
 

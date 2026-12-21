@@ -10,14 +10,14 @@ A grocery chain texts its loyalty members to bring them back to the store. Some 
 
 95% of the texted members who bought would have bought without the SMS.
 
-![SMS lift by customer segment](reports/figures/lift_by_segment.png)
+![SMS lift by customer segment](reports/figures/q3_lift_by_segment.png)
 
 - The SMS works. 63.65% of texted members bought against 60.33% of those held back, a lift of 3.32 points (95% CI 2.90 to 3.75), or one extra buyer for every 30 texts.
 - It moves the best customers least. Champions, the top RFM segment, gain 1.68 points because 86.7% of them buy anyway. Hibernating members gain 4.52 points.
 - An uplift model finds who responds. Texting its top 30% reaches 53% of the extra buyers. Texting the 30% who spend most reaches 11%, worse than picking at random.
 - The offer decides whether a campaign makes money. Texting everyone stops paying once the offer costs more than 0.7% of the basket (95% CI 0.4% to 0.9%).
 
-![Profit by send list and share of members texted](reports/figures/profit_by_budget.png)
+![Profit by send list and share of members texted](reports/figures/q5_profit_by_budget.png)
 
 | Texting 30% of members | Profit, no offer (95% CI) | Profit, 5% offer (95% CI) |
 |---|---|---|
@@ -34,7 +34,7 @@ Limits on the money figures:
 - I added the expected-profit ranking after a first run showed that ranking on uplift alone ignores basket size. Its lead needs confirming on a new campaign.
 - The models overstate profit: the members they expected to bring 507k brought 366k.
 
-Full tables: [customers and the SMS test](reports/q1_q3_findings.md), [uplift and profit](reports/q4_q5_findings.md). One page for the CRM lead: [memo](reports/memo.md).
+[Full report with all 13 charts](reports/report.md), each with a note on what it shows. Tables: [customers and the SMS test](reports/q1_q3_findings.md), [uplift and profit](reports/q4_q5_findings.md). One page for the CRM lead: [memo](reports/memo.md).
 
 ## Power BI dashboard
 
@@ -100,7 +100,7 @@ On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replaye
 
 ### Tests
 
-28 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across receipts, clients and the RFM table, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 30 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED, Qini), the profit formula, the Power BI project (every field and measure it uses exists, and numbers typed into page text match the data) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
+28 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across receipts, clients and the RFM table, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 31 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED, Qini), the profit formula, the Power BI project (every field and measure it uses exists, and numbers typed into page text match the data) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
 
 ## Data
 
@@ -117,7 +117,7 @@ src/
   q1_q3_report.py   writes reports/q1_q3_findings.md
   q4_q5_report.py   uplift model and profit; writes reports/q4_q5_findings.md and the analysis schema
   export_powerbi.py writes the aggregate CSVs in data/powerbi
-  charts.py         draws the two charts above
+  charts.py         draws the 13 charts in reports/report.md
   replay.py         sets up the daily replay and loads one day
 airflow/
   dags/             grocery_replay: load_day, check_day, dbt_build
@@ -130,7 +130,7 @@ dbt/
 tests/              pytest, plus a small made-up fixture for CI
 powerbi/            GroceryLoyalty.pbip, and build_pbip.py and pbip.py, which write it
 data/powerbi/       aggregate CSVs the dashboard reads, no client rows
-reports/            results for each step, the memo and the charts
+reports/            the full report, results for each step, the memo and the charts
 ```
 
 ## Reproduce

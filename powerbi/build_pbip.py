@@ -10,9 +10,9 @@ from pbip import Col, Page, Table, footer, header, panel_title, rail, small_tabl
 
 PAGES = [("overview", "Overview"), ("customers", "Customers"), ("test", "SMS test"),
          ("who", "Who to text"), ("budget", "Budget")]
-# one colour per send list, the same on every chart
-LISTS = {"Expected profit": C["green"], "Predicted uplift": C["blue"], "Longest since last visit": C["gold"],
-         "Random": C["slate"], "Biggest spenders": C["orange"]}
+# one colour per send list, the same as in src/charts.py (a test checks)
+LISTS = {"Expected profit": "#1A8A5A", "Predicted uplift": "#3C5CC8", "Longest since last visit": "#A8327F",
+         "Random": C["slate"], "Biggest spenders": "#E0601F"}
 SOURCE = "Source: X5 RetailHero, 400,162 loyalty members, 21 Nov 2018 to 18 Mar 2019."
 ASSUMED = "Assumes a 25% margin, 2 per text, and the same lift whatever the offer. Currency is not named in the source."
 

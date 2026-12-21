@@ -88,6 +88,11 @@ def test_numbers_typed_into_page_text_match_the_data(report):
     assert f"Only {off.clients:,} members look put off" in text and off.low < 0 < off.high
 
 
+def test_send_lists_share_colours_with_the_report_charts():
+    import charts
+    assert {k: v.upper() for k, v in build_pbip.LISTS.items()} == {k: v.upper() for k, v in charts.LISTS.items()}
+
+
 def test_exports_hold_no_client_rows():
     for f in (ROOT / "data" / "powerbi").glob("*.csv"):
         assert "client_id" not in f.read_text().splitlines()[0], f.name
