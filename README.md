@@ -6,6 +6,14 @@
 
 A grocery chain texts its loyalty members to bring them back to the store. Some of them were coming anyway, and any discount on their basket is money given away. This project measures what the SMS changed for 200,039 members, finds who it moved, and works out which send list pays.
 
+## Questions
+
+1. Who are the loyalty members, and who brings in most of the spend?
+2. How long do members keep shopping, and who is drifting away?
+3. Did the SMS make people buy more, on average?
+4. Which members did it change? Some buy only because of the SMS, some would buy anyway, some never buy, and some buy less after being texted.
+5. With a fixed SMS budget, which send list makes the most profit: everyone, the biggest spenders, members drifting away, or the members the model says the SMS will move?
+
 ## Results
 
 95% of the texted members who bought would have bought without the SMS.
@@ -34,6 +42,13 @@ Limits on the money figures:
 - I added the expected-profit ranking after a first run showed that ranking on uplift alone ignores basket size. Its lead needs confirming on a new campaign.
 - The models overstate profit: the members they expected to bring 507k brought 366k.
 
+What I would tell the CRM team:
+
+1. With no offer and no cap on texts, text everyone.
+2. With a cap on texts or an offer, text the top of the expected-profit list, and start with a small group.
+3. Stop building send lists from spend.
+4. Hold back a random group in every campaign, so the model can be checked on fresh data.
+
 [Full report with all 13 charts](reports/report.md), each with a note on what it shows. Tables: [customers and the SMS test](reports/q1_q3_findings.md), [uplift and profit](reports/q4_q5_findings.md). One page for the CRM lead: [memo](reports/memo.md).
 
 ## Power BI dashboard
@@ -44,7 +59,7 @@ Five pages: overview, customers, the SMS test, who to text, and a budget page wh
 
 Yes. The SMS was split 50/50 and the two groups looked the same before the send, so the campaign can be read as a randomised experiment.
 
-- 99,981 clients got the SMS and 100,058 did not. A sample ratio mismatch test against an even split gives p = 0.863.
+- 99,981 members got the SMS and 100,058 did not. A sample ratio mismatch test against an even split gives p = 0.863.
 - On age, card tenure, days since last purchase, number of receipts, total spend and average receipt, every standardised mean difference between the groups is under 0.01. The usual bar for balance is 0.1.
 - There are 8,045,229 receipts from 21 November 2018 to 18 March 2019. The receipt total is never missing or negative (median 282; the source does not state the currency).
 
@@ -54,33 +69,37 @@ Full results, including what is still unknown: [reports/week0_data_check.md](rep
 
 | Problem | What I did |
 |---|---|
-| 28 transaction ids are shared by two different clients, in different stores on different dates. That is about the number of random collisions expected for 8.0M ten-character hex ids. | A receipt is keyed on client plus transaction id. The CI fixture includes a shared id so this stays covered. |
-| 1,779 clients have an impossible age, such as -7000 or 1900. | Ages outside 14 to 100 become unknown in staging. |
+| 28 transaction ids are shared by two different members, in different stores on different dates. That is about the number of random collisions expected for 8.0M ten-character hex ids. | A receipt is keyed on member plus transaction id. The CI fixture includes a shared id so this stays covered. |
+| 1,779 members have an impossible age, such as -7000 or 1900. | Ages outside 14 to 100 become unknown in staging. |
 | Product lines add up to 97.7% of receipt totals, and 17.3% of receipts are off by more than 1%. | Spend uses the receipt total (`purchase_sum`). |
 | The source does not say how long after the SMS a purchase counts. | Reported as a limit; it does not change the comparison between groups. |
-
-## Questions
-
-1. Who are the loyalty members, and who brings in most of the spend?
-2. How long do members keep shopping, and who is drifting away?
-3. Did the SMS make people buy more, on average?
-4. Which members did it change? Some buy only because of the SMS, some would buy anyway, some never buy, and some buy less after being texted.
-5. With a fixed SMS budget, which send list makes the most profit: everyone, the biggest spenders, members drifting away, or the members the model says the SMS will move?
 
 ## How it's built
 
 ```
-X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt staging ─► dbt marts ─► analysis, Power BI
+X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt staging ─► dbt marts
                          (COPY, header check)  (as-is)      (rename, clean)  (tested tables)
+                                                                                 │
+   reports/*.md ◄─ q1_q3_report.py, q4_q5_report.py (stats, uplift model) ◄──────┘
+        │
+        └─► export_powerbi.py ─► data/powerbi/*.csv ─► charts.py (13 charts), Power BI (5 pages)
 ```
 
 | dbt model | One row per | Rows |
 |---|---|---|
 | `fct_transactions` | receipt, built one day at a time | 8,045,229 |
 | `dim_client` | loyalty member | 400,162 |
-| `mart_experiment` | client in the SMS experiment, with behaviour from before the send | 200,039 |
-| `mart_client_rfm` | client, scored 1 to 5 on recency, frequency and spend, with a segment | 400,162 |
+| `mart_experiment` | member in the SMS experiment, with behaviour from before the send | 200,039 |
+| `mart_client_rfm` | member, scored 1 to 5 on recency, frequency and spend, with a segment | 400,162 |
 | `mart_retention_cohort` | card-issue quarter and 28-day period | 28 |
+
+### Methods
+
+- Experiment checks: a sample ratio mismatch test on the 50/50 split, and standardised mean differences on six pre-send features.
+- Lift: difference in purchase rates with a normal 95% confidence interval, and CUPED with visits before the send as the covariate.
+- Uplift model: a T-learner, two gradient-boosted classifiers (scikit-learn), one fitted on texted members and one on the control group. Scores come from 2-fold cross-fitting averaged over 10 random splits, so no member is scored by a model that saw them.
+- Ranking quality: Qini coefficient and the share of extra buyers reached at each share of members texted.
+- Profit: what the texted and control members on each list did, valued at each member's average receipt before the send, with 200 bootstrap resamples for the intervals.
 
 ### Daily pipeline in Airflow
 
@@ -100,7 +119,11 @@ On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replaye
 
 ### Tests
 
-28 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across receipts, clients and the RFM table, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 31 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED, Qini), the profit formula, the Power BI project (every field and measure it uses exists, and numbers typed into page text match the data) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
+- 28 dbt data tests: keys, accepted values and relationships, total spend matching across receipts, members and the RFM table, no experiment member dropped by a join, and RFM scores and retention staying in range.
+- 31 pytest tests: the statistics (sample ratio, balance, confidence interval, CUPED, Qini), the profit formula, the replay (one day only, no duplicates on a rerun, a day with no data fails) and the Power BI project, where every field and measure a page uses must exist and numbers typed into page text must match the data.
+- A DAG test checks that the DAG loads and that its tasks run in order.
+
+GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
 
 ## Data
 
@@ -143,7 +166,7 @@ python3.12 -m venv .venv
 ./run_pipeline.sh
 ```
 
-The script downloads 620 MB, loads 45.8M rows, builds and tests the dbt models, rewrites the reports, charts and Power BI project, and runs pytest. On my laptop, loading took about a minute and the dbt build about two.
+The script downloads 620 MB, loads 45.8M rows, builds and tests the dbt models, rewrites the reports, charts and Power BI project, and runs pytest. The whole run took about five minutes on my laptop.
 
 To run the daily pipeline instead, Airflow goes in its own environment so its dependencies do not clash with dbt's:
 
