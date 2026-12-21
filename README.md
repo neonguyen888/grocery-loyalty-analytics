@@ -4,7 +4,13 @@
 
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white) ![Airflow](https://img.shields.io/badge/Airflow-017CEE?logo=apacheairflow&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Power BI](https://img.shields.io/badge/Power_BI-F2C811?logo=powerbi&logoColor=black) [![ci](https://github.com/neonguyen888/grocery-loyalty-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/neonguyen888/grocery-loyalty-analytics/actions/workflows/ci.yml)
 
-A grocery chain texts its loyalty members to bring them back to the store. Some of them were coming anyway, and any discount on their basket is money given away. This project measures what the SMS changed for 200,039 members, finds who it moved, and works out which send list pays.
+**Of every 100 loyalty members who bought after a promo text, 95 would have bought anyway.**
+
+A grocery chain texted half of 200,039 loyalty members and held the other half back. The text worked, but any discount attached to it would go mostly to people who were coming in regardless. I measured what the SMS changed, built a model that finds the members it actually moves, and priced five ways of choosing who to text.
+
+| +3.3 points | 0.7% | 338k vs 97k |
+|---|---|---|
+| rise in the purchase rate when texted (95% CI 2.9 to 3.7) | the largest discount, as a share of the basket, at which texting everyone still pays | profit from texting the 30% the model picks, against the 30% who spend most, with no discount |
 
 ## Questions
 
@@ -15,8 +21,6 @@ A grocery chain texts its loyalty members to bring them back to the store. Some 
 5. With a fixed SMS budget, which send list makes the most profit: everyone, the biggest spenders, members drifting away, or the members the model says the SMS will move?
 
 ## Results
-
-95% of the texted members who bought would have bought without the SMS.
 
 ![SMS lift by customer segment](reports/figures/q3_lift_by_segment.png)
 
