@@ -148,7 +148,12 @@ table measures_calc
 		displayFolder: Members
 		lineageTag: 62412c09-dbdf-53fc-9294-01b961d25d39
 
-	measure 'Receipts Caption' = "receipts in 118 days"
+	measure 'Days of Data' = CALCULATE(MAX('Summary'[Value]), REMOVEFILTERS('Summary'), 'Summary'[Metric] = "days")
+		formatString: 0
+		displayFolder: Members
+		lineageTag: ed2a6a1b-76aa-533c-b7f7-1ee2ec6cdca2
+
+	measure 'Receipts Caption' = "receipts in " & FORMAT([Days of Data], "0") & " days"
 		displayFolder: Members
 		lineageTag: 8ca4d72f-e167-5d57-a80b-e6ea87d5e8b4
 

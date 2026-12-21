@@ -1,9 +1,11 @@
 metric,value
 members,400162.000000
 receipts,8045229.000000
+days,118.000000
 lapsing,22315.000000
 lapse_days,17.000000
 top20_share,0.505983
+srm_p,0.863311
 test_members,200039.000000
 sms_members,99981.000000
 control_members,100058.000000

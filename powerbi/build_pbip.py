@@ -109,7 +109,8 @@ def add_measures(m: Table) -> None:
     metric("Lapse Days", "lapse_days", "0", F)
     m.measure("Receipts Value", 'FORMAT([Receipts] / 1000000, "0.0") & "M"', None, F)
     m.measure("Members Caption", '"loyalty members"', None, F)
-    m.measure("Receipts Caption", '"receipts in 118 days"', None, F)
+    metric("Days of Data", "days", "0", F)
+    m.measure("Receipts Caption", '"receipts in " & FORMAT([Days of Data], "0") & " days"', None, F)
     m.measure("Top 20% Caption", '"of spend from the top 20%"', None, F)
     m.measure("Lapsing Caption", '"no visit for over " & FORMAT([Lapse Days], "0") & " days"', None, F)
     m.measure("Customers Headline", """
@@ -202,7 +203,7 @@ def build_pages() -> list[Page]:
     def page(name, panels, headline, subtitle, source=SOURCE):
         p = Page(name, dict(PAGES)[name], [("panel", *b) for b in panels])
         rail(p, PAGES)
-        header(p, headline_measure=headline, subtitle_text=subtitle)
+        header(p, headline, subtitle)
         footer(p, source)
         pages.append(p)
         return p

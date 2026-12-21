@@ -39,18 +39,18 @@ Retention by card-issue quarter: of the clients who shopped in the first 28 days
 | 2018 Q3 | 100.0% | 90.1% | 89.6% | 98.6% |
 | 2018 Q4 | 100.0% | 90.6% | 89.8% | 98.7% |
 
-Retention climbs back in the last period, and weekly shoppers rise toward the end of the data. Churn does not reverse on its own, so this points to how the sample was drawn: X5 shared clients who were eligible for the SMS, which favours people still shopping near the send date. Retention here is a floor on drop-off among active clients, not a churn rate for the whole loyalty base. The dip in week 6 is the New Year holiday.
+Retention climbs back in the last period, and weekly shoppers rise toward the end of the data. Lapsed customers do not come back on their own like that, so the likely cause is the sample: if X5 shared only clients who were eligible for the SMS, it would favour people still shopping near the send date. Read these numbers as drop-off among active clients. They say little about churn across the whole loyalty base. The dip in week 6 is the New Year holiday.
 
 ## Q3: did the SMS work on average?
 
-The split passed the randomisation checks in the week 0 report (SRM p = 0.863, every SMD under 0.01).
+The split passed the randomisation checks in the data check report (SRM p = 0.863, every SMD under 0.01).
 
 | | control | SMS |
 |---|---|---|
 | clients | 100,058 | 99,981 |
 | bought after the send | 60.33% | 63.65% |
 
-- The SMS raised the purchase rate by **3.32 points** (95% CI 2.90 to 3.75, p = 5.8e-53), a 5.5% relative lift.
+- The SMS raised the purchase rate by 3.32 points (95% CI 2.90 to 3.75, p = 5.8e-53), a 5.5% relative lift.
 - CUPED, using visits before the SMS: 3.20 points (95% CI 2.80 to 3.59). The interval is 6.6% narrower and the estimate barely moves, as it should when the split is random.
 - On average, 30 texts buy one extra purchasing client. The rest went to people whose behaviour the SMS did not change.
 

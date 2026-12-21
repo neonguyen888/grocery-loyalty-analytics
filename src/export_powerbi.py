@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 import psycopg
 
-from checks import cuped, diff_ci, lift_by, qini
+from checks import cuped, diff_ci, lift_by, qini, srm_pvalue
+from q1_q3_report import top20_share, weekly_shoppers
 from q4_q5_report import break_even_offer
 from week0_checks import balance_table, q
 
@@ -32,15 +33,12 @@ def main() -> None:
         segments = q(con, """select segment, count(*) as members, sum(monetary)::float as spend, avg(frequency)::float as visits,
                                     avg(recency_days)::float as days_since_visit, avg(is_lapsing::int)::float as lapsing
                              from marts.mart_client_rfm group by 1""")
-        totals = q(con, """select count(*) as receipts, min(purchased_at)::date as first_day, max(purchased_at)::date as last_day
+        totals = q(con, """select count(*) as receipts, count(distinct purchased_at::date) as days
                            from marts.fct_transactions""").iloc[0]
-        rfm = q(con, """select count(*) as members, sum(is_lapsing::int) as lapsing, max(lapse_after_days)::int as lapse_days,
-                               (sum(monetary) filter (where q = 1) / sum(monetary))::float as top20
-                        from (select *, ntile(5) over (order by monetary desc) as q from marts.mart_client_rfm) s""").iloc[0]
-        weekly = q(con, """select min(purchased_at)::date as week_start, count(distinct client_id) as shoppers
-                           from marts.fct_transactions
-                           group by (purchased_at::date - (select min(purchased_at)::date from marts.fct_transactions)) / 7
-                           having count(distinct purchased_at::date) = 7 order by 1""")
+        rfm = q(con, """select count(*) as members, sum(is_lapsing::int) as lapsing, max(lapse_after_days)::int as lapse_days
+                        from marts.mart_client_rfm""").iloc[0]
+        top20 = top20_share(con)
+        weekly = weekly_shoppers(con)
         retention = q(con, "select cohort_quarter, period, active_clients, retention::float from marts.mart_retention_cohort order by 1, 2")
         grid = q(con, "select send_list, budget, offer, profit from analysis.profit_grid order by offer, budget, send_list")
         exp = q(con, """select e.*, e.purchased_after as y, r.segment, u.uplift, u.uplift_decile, u.client_group
@@ -48,6 +46,7 @@ def main() -> None:
                         join marts.mart_client_rfm r using (client_id)
                         join analysis.client_uplift u using (client_id) order by client_id""")
 
+    # the test result, raw and CUPED-adjusted, as on the SMS test page
     sms, ctrl = exp.y[exp.is_treated == 1], exp.y[exp.is_treated == 0]
     raw = diff_ci(sms, ctrl)
     adj_y = pd.Series(cuped(exp.y, exp.receipts), index=exp.index)
@@ -69,13 +68,14 @@ def main() -> None:
     gain += [("Random", share, share / 100) for share in range(0, 101, 5)]
 
     summary = {
-        "members": rfm.members, "receipts": totals.receipts, "lapsing": rfm.lapsing, "lapse_days": rfm.lapse_days,
-        "top20_share": rfm.top20, "test_members": len(exp), "sms_members": len(sms), "control_members": len(ctrl),
+        "members": rfm.members, "receipts": totals.receipts, "days": totals.days, "lapsing": rfm.lapsing,
+        "lapse_days": rfm.lapse_days, "top20_share": top20, "srm_p": srm_pvalue(len(sms), len(ctrl)), "test_members": len(exp), "sms_members": len(sms), "control_members": len(ctrl),
         "sms_rate": sms.mean(), "control_rate": ctrl.mean(),
         "lift": 100 * raw["diff"], "lift_low": 100 * raw["low"], "lift_high": 100 * raw["high"],
         "cuped_lift": 100 * adj["diff"], "cuped_low": 100 * adj["low"], "cuped_high": 100 * adj["high"],
         "break_even_offer": break_even_offer(exp),
     }
+    # one CSV per table in the Power BI model
     tables = {
         "summary": pd.DataFrame(summary.items(), columns=["metric", "value"]),
         "segments": segments.merge(points(lift_by(exp, "segment")).drop(columns="clients"), on="segment")

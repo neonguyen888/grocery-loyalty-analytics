@@ -72,15 +72,16 @@ TMDL_TYPES = {"date": "dateTime", "double": "double", "int64": "int64", "string"
 
 
 class Col:
-    def __init__(self, name, src=None, typ="string", fmt=None, hidden=False, sort_by=None, summarize="none", desc=None):
+    """A column: its name in the model, its name in the CSV (src) and its type."""
+    def __init__(self, name, src=None, typ="string", fmt=None, hidden=False, sort_by=None):
         self.name, self.src, self.typ, self.fmt = name, src or name, typ, fmt
-        self.hidden, self.sort_by, self.summarize, self.desc = hidden, sort_by, summarize, desc
+        self.hidden, self.sort_by = hidden, sort_by
 
 
 class Table:
-    def __init__(self, name, cols, m_source=None, csv=None, extra_steps="", desc=None, hidden=False):
-        self.name, self.cols, self.csv, self.desc, self.hidden = name, cols, csv, desc, hidden
-        self.m_source, self.extra_steps = m_source, extra_steps
+    """A model table, loaded from a CSV in DataFolder or from an M expression (m_source)."""
+    def __init__(self, name, cols, m_source=None, csv=None, desc=None, hidden=False):
+        self.name, self.cols, self.csv, self.desc, self.hidden, self.m_source = name, cols, csv, desc, hidden, m_source
         self.measures: list[tuple[str, str, str | None, str, str | None]] = []
 
     def m(self) -> str:
@@ -107,10 +108,6 @@ class Table:
             lines[-1] += ","
             lines.append(f"    Renamed = Table.RenameColumns(Typed, {{{renames}}})")
             last = "Renamed"
-        if self.extra_steps:
-            lines[-1] += ","
-            lines += ["    " + s for s in self.extra_steps.strip().splitlines()]
-            last = self.extra_steps.strip().splitlines()[-1].split("=")[0].strip()
         lines += ["in", f"    {last}"]
         return "\n".join(lines)
 
@@ -138,14 +135,12 @@ class Table:
                 out.append(f"\t\tdisplayFolder: {folder}")
             out += [f"\t\tlineageTag: {tag(self.name, 'measure', name)}", ""]
         for c in self.cols:
-            if c.desc:
-                out.append(f"\t/// {c.desc}")
             out += [f"\tcolumn {q(c.name)}", f"\t\tdataType: {TMDL_TYPES[c.typ]}"]
             if c.hidden or self.hidden:
                 out.append("\t\tisHidden")
             if c.fmt:
                 out.append(f"\t\tformatString: {c.fmt}")
-            out += [f"\t\tlineageTag: {tag(self.name, 'col', c.name)}", f"\t\tsummarizeBy: {c.summarize}",
+            out += [f"\t\tlineageTag: {tag(self.name, 'col', c.name)}", "\t\tsummarizeBy: none",
                     f"\t\tsourceColumn: {c.name}"]
             if c.sort_by:
                 out.append(f"\t\tsortByColumn: {q(c.sort_by)}")
@@ -178,6 +173,7 @@ def check_names(tables: list[Table]) -> None:
 
 
 def write_model(tables: list[Table]) -> None:
+    """Write the semantic model: database, model, the DataFolder parameter and one file per table."""
     check_names(tables)
     if SM.exists():
         shutil.rmtree(SM)
@@ -201,7 +197,7 @@ def write_model(tables: list[Table]) -> None:
     for t in tables:
         if t.csv:
             t.csv_cols = set(csv_header(t.csv))
-            missing = [c.src for c in t.cols if c.src not in t.csv_cols and not t.extra_steps]
+            missing = [c.src for c in t.cols if c.src not in t.csv_cols]
             assert not missing, (t.name, missing)
         write(d / "tables" / f"{t.name}.tmdl", t.tmdl())
 
@@ -283,24 +279,16 @@ class Page:
     def __init__(self, name, display, bg_panels):
         self.name, self.display, self.bg_panels, self.visuals, self._z = name, display, bg_panels, [], 1000
 
-    def add(self, vname, x, y, w, h, visual, filters=None):
-        self._z += 100
-        v = {"$schema": S_VISUAL, "name": vname,
-             "position": {"x": x, "y": y, "z": self._z, "height": h, "width": w, "tabOrder": self._z}, "visual": visual}
-        if filters:
-            v["filterConfig"] = {"filters": filters}
-        self.visuals.append(v)
+    def add(self, vname, x, y, w, h, visual):
+        self._z += 100  # later visuals sit on top
+        self.visuals.append({"$schema": S_VISUAL, "name": vname,
+                             "position": {"x": x, "y": y, "z": self._z, "height": h, "width": w, "tabOrder": self._z},
+                             "visual": visual})
 
     # ---- building blocks ---------------------------------------------------------------------
     def label(self, vname, x, y, w, h, runs, align="left"):
-        """Static text. runs = [(text, size_pt, colour, font)] or (text, size_pt, colour, font, url) for a link."""
-        def run(r):
-            t, s, c, f = r[:4]
-            out = {"value": t, "textStyle": {"fontFamily": f, "fontSize": f"{s}pt", "color": c}}
-            if len(r) > 4:
-                out["url"] = r[4]
-            return out
-        para = {"textRuns": [run(r) for r in runs]}
+        """Static text. runs = [(text, size_pt, colour, font)]."""
+        para = {"textRuns": [{"value": t, "textStyle": {"fontFamily": f, "fontSize": f"{s}pt", "color": c}} for t, s, c, f in runs]}
         if align != "left":
             para["horizontalTextAlignment"] = align
         # Power BI pads text boxes, so a box sized to the font clips the text and shows a scrollbar.
@@ -322,11 +310,11 @@ class Page:
                         "categoryLabels": props(show=boolean(False))},
             "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def headline(self, vname, x, y, w, h, measure, size=18, colour_hex=C["ink"], font=FONT_BOLD):
+    def headline(self, vname, x, y, w, h, measure):
         """Left-aligned text from a measure. A card centres its value, so this uses a multi-row card
         with the category label, accent bar and outline turned off. It draws a text value as its card
         title, so the style goes on cardTitle as well as dataLabels."""
-        style = dict(color=colour(colour_hex), fontSize=num(size), fontFamily=text(font))
+        style = dict(color=colour(C["ink"]), fontSize=num(18), fontFamily=text(FONT_BOLD))
         self.add(vname, x, y, w, h, {
             "visualType": "multiRowCard",
             "query": {"queryState": {"Values": {"projections": [proj_m(measure)]}}},
@@ -336,22 +324,23 @@ class Page:
             "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
     def kpi(self, prefix, x, y, w, title, value_measure, caption_measure):
+        """A filled KPI tile: title, big value, caption. The tile itself is in the background image."""
         self.label(f"{prefix}_label", x + 8, y + 6, w - 16, 26, [(title, 10, C["tile_ink2"], FONT)], align="center")
         self.card(f"{prefix}_value", x + 8, y + 28, w - 16, 42, value_measure, 24, C["rail_ink"], full=True)
         self.card(f"{prefix}_caption", x + 8, y + 66, w - 16, 26, caption_measure, 10, C["tile_ink2"], FONT)
 
-    def slicer(self, vname, x, y, w, h, table, col, default, header=None, item_size=10, dropdown=False):
+    def slicer(self, vname, x, y, w, h, table, col, default):
+        """Single-choice tile slicer that opens on `default`."""
         objects = {
-            "data": props(mode=text("Dropdown" if dropdown else "HorizontalList")),
+            "data": props(mode=text("HorizontalList")),
             "general": [{"properties": {
                 "orientation": lit("1D"),
                 "filter": {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": table, "Type": 0}], "Where": [{"Condition": {"In": {
                     "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": col}}],
                     "Values": [[text(default)["expr"]]]}}}]}}}}],
             "selection": props(singleSelect=boolean(True), strictSingleSelect=boolean(True), selectAllCheckboxEnabled=boolean(False)),
-            "items": props(fontColor=colour(C["ink"]), background=colour(C["panel"]), textSize=num(item_size), fontFamily=text(FONT)),
-            "header": props(show=boolean(header is not None), **({"text": text(header), "fontColor": colour(C["ink2"]),
-                                                                 "textSize": num(9), "fontFamily": text(FONT)} if header else {})),
+            "items": props(fontColor=colour(C["ink"]), background=colour(C["panel"]), textSize=num(10), fontFamily=text(FONT)),
+            "header": props(show=boolean(False)),
         }
         self.add(vname, x, y, w, h, {
             "visualType": "slicer",
@@ -359,29 +348,18 @@ class Page:
                       "sortDefinition": {"sort": [{"field": cref(table, col), "direction": "Ascending"}], "isDefaultSort": True}},
             "objects": objects, "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def line_chart(self, vname, x, y, w, h, category, measures, styles, filters=None, value_fmt=None, legend=True, x_scalar=True,
-                   y_start=None):
-        """measures: list of names; styles: {name: dict(colour, width, dash, marker)}."""
-        data_points, line_styles = [], []
-        for m in measures:
-            st = styles[m]
-            data_points.append(series(f"measures_calc.{m}", fill=colour(st["colour"])))
-            ls = {"strokeWidth": num(st.get("width", 2)), "lineStyle": text(st.get("dash", "solid")),
-                  "showMarker": boolean(st.get("marker", False))}
-            if st.get("marker"):
-                ls["markerSize"] = num(7)
-                ls["markerShape"] = text("circle")
-            line_styles.append(series(f"measures_calc.{m}", **ls))
+    def line_chart(self, vname, x, y, w, h, category, measures, styles, legend=True, y_start=None):
+        """One line per measure; styles: {measure: dict(colour, width, dash)}."""
         objects = {
-            "dataPoint": data_points, "lineStyles": line_styles,
+            "dataPoint": [series(f"measures_calc.{m}", fill=colour(styles[m]["colour"])) for m in measures],
+            "lineStyles": [series(f"measures_calc.{m}", strokeWidth=num(styles[m].get("width", 2)),
+                                  lineStyle=text(styles[m].get("dash", "solid")), showMarker=boolean(False)) for m in measures],
             "legend": props(show=boolean(legend), position=text("Top"), labelColor=colour(C["ink2"]), fontSize=num(9), showTitle=boolean(False)),
-            "categoryAxis": props(axisType=text("Scalar" if x_scalar else "Categorical"), labelColor=colour(C["ink3"]), fontSize=num(9),
+            "categoryAxis": props(axisType=text("Scalar"), labelColor=colour(C["ink3"]), fontSize=num(9),
                                   showAxisTitle=boolean(False), gridlineShow=boolean(False)),
             "valueAxis": props(labelColor=colour(C["ink3"]), fontSize=num(9), showAxisTitle=boolean(False),
                                gridlineColor=colour(C["grid"]), gridlineStyle=text("solid")),
         }
-        if value_fmt:
-            objects["valueAxis"][0]["properties"]["labelDisplayUnits"] = num(1)
         if y_start is not None:
             objects["valueAxis"][0]["properties"]["start"] = num(y_start)
         self.add(vname, x, y, w, h, {
@@ -389,17 +367,13 @@ class Page:
             "query": {"queryState": {"Category": {"projections": [proj_c(*category)]},
                                      "Y": {"projections": [proj_m(m) for m in measures]}},
                       "sortDefinition": {"sort": [{"field": cref(*category), "direction": "Ascending"}], "isDefaultSort": True}},
-            "objects": objects, "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True}, filters)
+            "objects": objects, "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def bar_chart(self, vname, x, y, w, h, category, measure, colour_measure=None, fixed_colour=None, horizontal=True):
-        """Bars sorted from the largest value down."""
-        fill = measure_colour(colour_measure) if colour_measure else colour(fixed_colour or C["slate"])
-        selector = {"data": [{"dataViewWildcard": {"matchingOption": 1}}]} if colour_measure else None
-        dp = {"properties": {"fill": fill}}
-        if selector:
-            dp["selector"] = selector
+    def bar_chart(self, vname, x, y, w, h, category, measure, colour_measure):
+        """Horizontal bars, largest first, each coloured by colour_measure (a hex code per bar)."""
+        dp = {"properties": {"fill": measure_colour(colour_measure)}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}
         self.add(vname, x, y, w, h, {
-            "visualType": "clusteredBarChart" if horizontal else "clusteredColumnChart",
+            "visualType": "clusteredBarChart",
             "query": {"queryState": {"Category": {"projections": [proj_c(*category)]}, "Y": {"projections": [proj_m(measure)]}},
                       "sortDefinition": {"sort": [{"field": mref(measure), "direction": "Descending"}]}},
             "objects": {
@@ -413,7 +387,7 @@ class Page:
             },
             "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def donut(self, vname, x, y, w, h, measures=None, colours=None, category=None, measure=None, legend="Bottom", inner=62):
+    def donut(self, vname, x, y, w, h, measures=None, colours=None, category=None, measure=None, legend="Bottom"):
         """Either one slice per measure with its own colour, or one slice per category in theme colours."""
         state = ({"Y": {"projections": [proj_m(m) for m in measures]}} if measures else
                  {"Category": {"projections": [proj_c(*category)]}, "Y": {"projections": [proj_m(measure)]}})
@@ -422,7 +396,7 @@ class Page:
                             fontFamily=text(FONT_SEMI)),
             "legend": props(show=boolean(True), position=text(legend), labelColor=colour(C["ink2"]), fontSize=num(10),
                             showTitle=boolean(False)),
-            "slices": props(innerRadiusRatio=integer(inner)),
+            "slices": props(innerRadiusRatio=integer(62)),
         }
         if measures:
             objects["dataPoint"] = [series(f"measures_calc.{m}", fill=colour(c)) for m, c in zip(measures, colours)]
@@ -430,6 +404,7 @@ class Page:
                                      "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
     def column_pair(self, vname, x, y, w, h, category, measures, colours):
+        """Two measures side by side for each category, each in its own colour."""
         self.add(vname, x, y, w, h, {
             "visualType": "clusteredColumnChart",
             "query": {"queryState": {"Category": {"projections": [proj_c(*category)]}, "Y": {"projections": [proj_m(m) for m in measures]}},
@@ -446,6 +421,7 @@ class Page:
             "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
     def table(self, vname, x, y, w, h, fields, sort=None, size=10, row_padding=5):
+        """Fields are (table, column) pairs or measure names."""
         projections = [proj_c(*f) if isinstance(f, tuple) else proj_m(f) for f in fields]
         # In a table every field shares one role; Power BI shows only the "active" ones
         # when some are marked, so mark measures too or they disappear.
@@ -517,18 +493,10 @@ def rail(p: Page, pages) -> None:
         nav_button(p, name, display, 96 + i * 44)
 
 
-def header(p: Page, headline_measure: str | None = None, headline_text: str | None = None,
-           subtitle_measure: str | None = None, subtitle_text: str | None = None) -> None:
-    """Headline that states the finding, with a grey line of scope and units under it. A short
-    rule above the headline is drawn into the background."""
-    if headline_measure:
-        p.headline("hdr_headline", X0 - 8, 26, CONTENT_W + 8, 46, headline_measure)
-    else:
-        p.label("hdr_headline", X0 - 4, 26, CONTENT_W + 4, 46, [(headline_text, 18, C["ink"], FONT_BOLD)])
-    if subtitle_measure:
-        p.headline("hdr_subtitle", X0 - 8, 66, CONTENT_W + 8, 30, subtitle_measure, size=10, colour_hex=C["ink2"], font=FONT)
-    elif subtitle_text:
-        p.label("hdr_subtitle", X0 - 4, 64, CONTENT_W + 4, 28, [(subtitle_text, 10, C["ink2"], FONT)])
+def header(p: Page, headline_measure: str, subtitle: str) -> None:
+    """Headline from a measure, so it states the finding in the data, with a grey line of scope under it."""
+    p.headline("hdr_headline", X0 - 8, 26, CONTENT_W + 8, 46, headline_measure)
+    p.label("hdr_subtitle", X0 - 4, 64, CONTENT_W + 4, 28, [(subtitle, 10, C["ink2"], FONT)])
 
 
 def footer(p: Page, source: str) -> None:
@@ -537,16 +505,18 @@ def footer(p: Page, source: str) -> None:
 
 
 def panel_title(p: Page, vname, x, y, w, title, note=None):
+    """Panel title on the left, an optional grey note on the right."""
     p.label(f"{vname}_title", x + 10, y + 8, w * 0.6 if note else w - 20, 30, [(title, 12, C["ink"], FONT_SEMI)])
     if note:
         p.label(f"{vname}_note", x + w * 0.45, y + 10, w * 0.55 - 12, 26, [(note, 9, C["ink3"], FONT)], align="right")
 
 
-def tiles(n, highlight=0, y=TILE_Y, h=TILE_H, kind="tile_hi"):
-    """n filled KPI tiles, one highlighted: orange (tile_hi) or light green (tile_best). Returns the background boxes and each tile's (x, width)."""
+def tiles(n, highlight=0, y=TILE_Y, kind="tile_hi"):
+    """n filled KPI tiles, one highlighted: orange (tile_hi) or light green (tile_best).
+    Returns the background boxes, each tile's x and the tile width."""
     w = (CONTENT_W - GAP * (n - 1)) / n
     xs = [X0 + i * (w + GAP) for i in range(n)]
-    return [(kind if i == highlight else "tile", x, y, w, h) for i, x in enumerate(xs)], xs, w
+    return [(kind if i == highlight else "tile", x, y, w, TILE_H) for i, x in enumerate(xs)], xs, w
 
 
 # ---- theme and background images -----------------------------------------------------------------
@@ -615,6 +585,7 @@ def draw_background(page: Page, path: Path) -> None:
 
 
 def write_report(pages: list[Page]) -> None:
+    """Write report.json, one folder per page and visual, the theme and the background images."""
     for sub in ("definition", "StaticResources/RegisteredResources"):
         if (RP / sub).exists():
             shutil.rmtree(RP / sub)

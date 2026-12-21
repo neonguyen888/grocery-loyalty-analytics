@@ -20,6 +20,21 @@ def table(df) -> list[str]:
     return ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)] + ["| " + r + " |" for r in rows]
 
 
+def weekly_shoppers(con):
+    """Members shopping in each full week. The last week of the data is short, so it is left out."""
+    return q(con, """select min(purchased_at)::date as week_start, count(distinct client_id) as shoppers
+                     from marts.fct_transactions
+                     group by (purchased_at::date - (select min(purchased_at)::date from marts.fct_transactions)) / 7
+                     having count(distinct purchased_at::date) = 7 order by 1""")
+
+
+def top20_share(con) -> float:
+    """Share of all spend that comes from the 20% of members who spend most."""
+    return con.execute("""select (sum(monetary) filter (where q = 1) / sum(monetary))::float
+                          from (select monetary, ntile(5) over (order by monetary desc) as q from marts.mart_client_rfm) s
+                       """).fetchone()[0]
+
+
 def main() -> None:
     os.environ.setdefault("PGHOST", "localhost")
     os.environ.setdefault("PGDATABASE", "grocery_loyalty")
@@ -28,16 +43,13 @@ def main() -> None:
                                avg(recency_days) as recency, avg(frequency) as visits,
                                avg(is_lapsing::int) as lapsing, sum(is_lapsing::int) as lapsing_clients
                         from marts.mart_client_rfm group by 1 order by spend desc""")
-        quintiles = q(con, """select q as quintile, sum(monetary) as spend
-                              from (select monetary, ntile(5) over (order by monetary desc) as q
-                                    from marts.mart_client_rfm) s group by 1 order by 1""")
+        top20 = top20_share(con)
+        bottom20 = con.execute("""select (sum(monetary) filter (where q = 5) / sum(monetary))::float
+                                  from (select monetary, ntile(5) over (order by monetary desc) as q from marts.mart_client_rfm) s
+                               """).fetchone()[0]
         lapse_days = con.execute("select max(lapse_after_days) from marts.mart_client_rfm").fetchone()[0]
         days = con.execute("select count(distinct purchased_at::date) from marts.fct_transactions").fetchone()[0]
-        # the last week of the data is short, so only full weeks are compared
-        weekly = q(con, """select (purchased_at::date - (select min(purchased_at)::date from marts.fct_transactions)) / 7
-                                  as week, count(distinct client_id) as clients
-                           from marts.fct_transactions group by 1
-                           having count(distinct purchased_at::date) = 7 order by 1""").set_index("week").clients
+        weekly = weekly_shoppers(con).shoppers
         cohorts = q(con, "select * from marts.mart_retention_cohort order by 1, 2")
         new_cards = con.execute("""select count(*) from marts.dim_client
                                    where card_issued_at >= (select min(purchased_at)::date from marts.fct_transactions)
@@ -55,7 +67,6 @@ def main() -> None:
         lapsing=[pct(float(x)) for x in seg.lapsing],
     ).rename(columns={"clients": "clients (share)", "spend": "share of spend",
                       "recency": "days since last visit", "visits": "visits", "lapsing": "lapsing"})
-    top20 = float(quintiles.spend.iloc[0]) / total
 
     # Q3: the 0/1 outcome, then CUPED with visits before the SMS as the covariate
     t, c = exp[exp.is_treated == 1], exp[exp.is_treated == 0]
@@ -75,7 +86,7 @@ def main() -> None:
         "## Q1: who brings the money?",
         "",
         f"The top 20% of clients by spend bring {pct(top20)} of all spend; the bottom 20% bring "
-        f"{pct(float(quintiles.spend.iloc[-1]) / total)}. Spend here covers the {days} days of history, not lifetime value.",
+        f"{pct(bottom20)}. Spend here covers the {days} days of history, not lifetime value.",
         "",
         "RFM segments (each of recency, frequency and spend scored 1-5 against all clients):",
         "",
@@ -103,21 +114,21 @@ def main() -> None:
                .assign(cohort_quarter=lambda d: [f"{x:%Y} Q{(x.month - 1) // 3 + 1}" for x in d.cohort_quarter])),
         "",
         "Retention climbs back in the last period, and weekly shoppers rise toward the end of the data. "
-        "Churn does not reverse on its own, so this points to how the sample was drawn: X5 shared clients "
-        "who were eligible for the SMS, which favours people still shopping near the send date. Retention here "
-        "is a floor on drop-off among active clients, not a churn rate for the whole loyalty base. The dip in "
-        "week 6 is the New Year holiday.",
+        "Lapsed customers do not come back on their own like that, so the likely cause is the sample: if X5 "
+        "shared only clients who were eligible for the SMS, it would favour people still shopping near the send "
+        "date. Read these numbers as drop-off among active clients. They say little about churn across the whole "
+        "loyalty base. The dip in week 6 is the New Year holiday.",
         "",
         "## Q3: did the SMS work on average?",
         "",
-        "The split passed the randomisation checks in the week 0 report (SRM p = 0.863, every SMD under 0.01).",
+        "The split passed the randomisation checks in the data check report (SRM p = 0.863, every SMD under 0.01).",
         "",
         "| | control | SMS |",
         "|---|---|---|",
         f"| clients | {len(c):,} | {len(t):,} |",
         f"| bought after the send | {pct(c.y.mean(), 2)} | {pct(t.y.mean(), 2)} |",
         "",
-        f"- The SMS raised the purchase rate by **{100 * raw['diff']:.2f} points** "
+        f"- The SMS raised the purchase rate by {100 * raw['diff']:.2f} points "
         f"(95% CI {100 * raw['low']:.2f} to {100 * raw['high']:.2f}, p = {raw['p']:.1e}), "
         f"a {pct(raw['diff'] / c.y.mean())} relative lift.",
         f"- CUPED, using visits before the SMS: {100 * adj['diff']:.2f} points "

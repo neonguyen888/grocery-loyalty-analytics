@@ -25,9 +25,9 @@ A grocery chain texts its loyalty members to bring them back to the store. Some 
 | Random | 119k (78k to 165k) | -781k (-820k to -739k) |
 | Biggest spenders | 97k (-17k to 200k) | -1,427k (-1,527k to -1,334k) |
 
-With no offer and no cap on texts, texting everyone makes 395k, about as much as the best partial list. The ranking earns its keep when texts are limited or the offer costs something.
+With no offer and no cap on texts, texting everyone makes 395k, about as much as the best partial list. The ranking pays off when texts are limited or the offer costs something.
 
-Read the money figures with these in mind:
+Limits on the money figures:
 
 - The 25% margin and the cost of 2 per text are my assumptions. The source names no currency.
 - The source does not say what the SMS offered, so the no-offer column assumes the same lift without a discount.
@@ -40,7 +40,7 @@ Full tables: [customers and the SMS test](reports/q1_q3_findings.md), [uplift an
 
 Five pages: overview, customers, the SMS test, who to text, and a budget page where you pick the share of members texted and the cost of the offer. It is saved as a Power BI Project, so the model, the DAX and every visual are text files in this repository, and it reads the aggregate CSVs in `data/powerbi` straight from GitHub. [How to open it and the numbers it should show](powerbi/README.md).
 
-## Week 0: can this data answer the question?
+## Can this data answer the question?
 
 Yes. The SMS was split 50/50 and the two groups looked the same before the send, so the campaign can be read as a randomised experiment.
 
@@ -77,7 +77,6 @@ X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt stagi
 | dbt model | One row per | Rows |
 |---|---|---|
 | `fct_transactions` | receipt, built one day at a time | 8,045,229 |
-| `fct_client_month` | client and month | 1,622,222 |
 | `dim_client` | loyalty member | 400,162 |
 | `mart_experiment` | client in the SMS experiment, with behaviour from before the send | 200,039 |
 | `mart_client_rfm` | client, scored 1 to 5 on recency, frequency and spend, with a segment | 400,162 |
@@ -97,11 +96,11 @@ load_day ─► check_day ─► dbt_build
 
 Because each run names its day, rerunning or backfilling an old day replaces exactly that day. Runs go one at a time, in date order.
 
-On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replayed tables match the one-shot build exactly: same 8,045,229 receipts, same totals, and the week 0 report regenerates with no changes.
+On my laptop all 118 days ran in 40 minutes, about 20 seconds a day. The replayed tables match the one-shot build exactly: same 8,045,229 receipts, same totals, and the data check report regenerates with no changes.
 
 ### Tests
 
-29 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across the three spend tables, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 30 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED, Qini), the profit formula, the Power BI project (every field and measure it uses exists, and numbers typed into page text match the data) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
+28 dbt data tests cover keys, accepted values and relationships, plus checks that total spend matches across receipts, clients and the RFM table, that no experiment client is dropped by a join, and that RFM scores and retention stay in range. 30 pytest tests cover the statistics (sample ratio, balance, confidence interval, CUPED, Qini), the profit formula, the Power BI project (every field and measure it uses exists, and numbers typed into page text match the data) and the replay: one day only, no duplicates on a rerun, a day with no data fails. A DAG test checks that the DAG loads and that its tasks run in order. GitHub Actions runs all of it on every push against a small made-up fixture, including a replay that reruns one day and backfills an older one.
 
 ## Data
 
@@ -114,7 +113,7 @@ src/
   fetch_data.py     download the three files and verify their checksums
   load_postgres.py  load them into the raw schema with COPY, after checking each header
   checks.py         sample ratio, balance, confidence interval, CUPED and Qini
-  week0_checks.py   writes reports/week0_data_check.md
+  week0_checks.py   data check; writes reports/week0_data_check.md
   q1_q3_report.py   writes reports/q1_q3_findings.md
   q4_q5_report.py   uplift model and profit; writes reports/q4_q5_findings.md and the analysis schema
   export_powerbi.py writes the aggregate CSVs in data/powerbi
@@ -126,7 +125,7 @@ airflow/
   run_local.sh      starts Airflow on this machine, no Docker
 dbt/
   models/staging/   one view per raw file: renamed columns, impossible ages removed
-  models/marts/     receipts, client-months, clients, RFM segments, retention cohorts, the experiment table
+  models/marts/     receipts, clients, RFM segments, retention cohorts, the experiment table
   tests/            reconciliation, row-count and range tests
 tests/              pytest, plus a small made-up fixture for CI
 powerbi/            GroceryLoyalty.pbip, and build_pbip.py and pbip.py, which write it

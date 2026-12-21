@@ -8,7 +8,7 @@ About: the SMS test on 200,039 loyalty members (X5 RetailHero data)
 
 The SMS worked. 63.65% of texted members bought afterwards, against 60.33% of the members held back, a lift of 3.3 points (95% CI 2.9 to 3.7). That is one extra buyer for every 30 texts.
 
-It is also why a discount gets expensive. 64% of texted members buy and would collect it, and 95% of those would have bought without the SMS. With a 25% margin and 2 per text, texting everyone pays only while the offer costs less than 0.7% of the basket. At 5% it loses about 2.6M across these members.
+A discount is where the money goes. 64% of texted members buy and would collect it, and 95% of those would have bought without the SMS. With a 25% margin and 2 per text, texting everyone pays only while the offer costs less than 0.7% of the basket. At 5% it loses about 2.6M across these members.
 
 ## Who responds
 
@@ -25,7 +25,7 @@ An uplift model ranks members by how much the SMS should change their odds of bu
 
 ## Limits
 
-- Margin (25%) and SMS cost (2) are assumptions, in a currency the source does not name.
+- The 25% margin and the cost of 2 per text are assumptions, in a currency the source does not name.
 - The source does not say what the SMS offered. The no-offer figures assume the same lift without a discount, so test a plain reminder before relying on them.
 - It does not say how long after the SMS a purchase was counted either.
 - The model overstates profit: members it expected to bring 507k brought 366k.

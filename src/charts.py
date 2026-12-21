@@ -14,6 +14,7 @@ LISTS = {"Expected profit": GREEN, "Predicted uplift": "#3B76A8", "Longest since
 
 
 def new_figure(title, subtitle):
+    """One-panel figure with the finding as its title."""
     fig, ax = plt.subplots(figsize=(9, 4.4), dpi=150)
     fig.subplots_adjust(left=0.17, right=0.95, top=0.82, bottom=0.13)
     fig.text(0.02, 0.94, title, fontsize=13, weight="bold", color=INK)
@@ -24,12 +25,14 @@ def new_figure(title, subtitle):
 
 
 def save(fig, name):
+    # no Software tag, so a rebuild with the same data writes the same file
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / name, metadata={"Software": None})
     plt.close(fig)
 
 
 def lift_by_segment():
+    """Bar per RFM segment with its 95% interval; Champions in orange."""
     d = pd.read_csv(DATA / "segments.csv").sort_values("lift")
     fig, ax = new_figure("The best customers are the ones the SMS moves least",
                          "Points added to the purchase rate by the SMS, with 95% confidence intervals")
@@ -42,6 +45,7 @@ def lift_by_segment():
 
 
 def profit_by_budget():
+    """Profit of each send list by share texted, with no offer and with a 5% offer."""
     d = pd.read_csv(DATA / "profit_grid.csv")
     fig, axes = plt.subplots(1, 2, figsize=(9, 4.6), dpi=150)
     fig.subplots_adjust(left=0.09, right=0.98, top=0.76, bottom=0.21, wspace=0.22)

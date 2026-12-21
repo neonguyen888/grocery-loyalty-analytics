@@ -101,13 +101,15 @@ def main() -> None:
     df["value"] = df.y * df.avg_receipt  # a purchase is worth the client's average receipt before the SMS
 
     # Q4: does the ranking find the clients the SMS moves?
+    # decile 1 holds the 10% with the highest predicted uplift
     df["decile"] = 10 - (df.uplift.rank(method="first") * 10 // (len(df) + 1)).astype(int)
+    # the four textbook groups, from the two predicted probabilities cut at 50%
     df["client_group"] = np.select(
         [(df.p1 >= 0.5) & (df.p0 < 0.5), (df.p1 >= 0.5) & (df.p0 >= 0.5), (df.p1 < 0.5) & (df.p0 >= 0.5)],
         ["Persuadable", "Sure thing", "Do not disturb"], "Lost cause")
     deciles, groups = lift_by(df, "decile"), lift_by(df, "client_group").sort_values("lift", ascending=False)
     predicted = df.groupby("decile").uplift.mean()
-    low = df[df.decile >= 9]
+    low = df[df.decile >= 9]  # where the model expects the SMS to do least, or harm
     low_lift = diff_ci(low.y[low.is_treated == 1], low.y[low.is_treated == 0])
     qinis = {name: qini(df.y, df.is_treated, df[col])[1] for name, col in
              {UPLIFT_LIST: "uplift", SPEND_LIST: "lifetime_spend", AWAY_LIST: "days_since_last_purchase"}.items()}
@@ -116,6 +118,7 @@ def main() -> None:
     grid = [(name, float(b), float(o), float(v)) for o in OFFERS for b in BUDGETS
             for name, v in list_profits(df, b, o).items()]
     point = {o: list_profits(df, 0.3, o) for o in (0.0, 0.05)}
+    # resample clients 200 times to put intervals on profit and on the break-even offer
     rng, boot, everyone, even = np.random.default_rng(1), {o: [] for o in point}, [], []
     for _ in range(200):
         s = df.iloc[rng.integers(0, len(df), len(df))].reset_index(drop=True)
@@ -128,6 +131,7 @@ def main() -> None:
     expected = df.avg_receipt * MARGIN * df.uplift - SMS_COST
     picked = df[expected > 0]
 
+    # scores and the profit grid go back to Postgres, for export_powerbi.py
     with psycopg.connect() as con:
         con.execute("create schema if not exists analysis")
         con.execute("drop table if exists analysis.client_uplift, analysis.profit_grid")
@@ -141,7 +145,9 @@ def main() -> None:
             for r in grid:
                 copy.write_row(r)
 
+    # ---- report text
     def budget_table(offer):
+        """Markdown table: each list's profit at 30% of clients, and how far the expected-profit list leads it."""
         p, b = point[offer], boot[offer]
         return ["| send list | profit (95% CI) | lead of the expected-profit list (95% CI) |", "|---|---|---|",
                 *[f"| {n} | {money(v)} ({ci(b[n])}) | " +

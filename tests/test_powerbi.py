@@ -83,6 +83,7 @@ def test_numbers_typed_into_page_text_match_the_data(report):
     s, groups = csv("summary").set_index("metric").value, csv("groups").set_index("client_group")
     assert f"{s.test_members:,.0f} loyalty members" in text and f"{s.members:,.0f} loyalty members" in text
     assert f"under {s.break_even_offer:.1%} of the basket" in text
+    assert f"over {s.days:.0f} days" in text and f"Sample ratio check: p = {s.srm_p:.2f}" in text
     off = groups.loc["Do not disturb"]
     assert f"Only {off.clients:,} members look put off" in text and off.low < 0 < off.high
 
