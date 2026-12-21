@@ -10,6 +10,18 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 
 **What it tells us.** Spend is concentrated. Champions, who visited about 38 times in 118 days, are 29% of members and bring 49% of spend. Hibernating members are the mirror image: 23% of members, 9% of spend. Ranked by spend alone, the top 20% of members bring 51% of it. A team that values members by spend will put Champions first on every list. Q3 shows why that is the wrong list for an SMS.
 
+![Lorenz curve of spend](figures/q1_lorenz.png)
+
+**What it tells us.** The same concentration, member by member. The 1% who spend most bring 7% of all spend, the top 20% bring 51% and the top half 82%. If everyone spent the same, the curve would sit on the dashed line. A few heavy shoppers carry a lot of the revenue, which is why losing them would hurt, and why it is tempting, and wrong for an SMS, to text them first.
+
+![Visits per member](figures/q1_visits.png)
+
+**What it tells us.** The typical member is a regular. Half visited 15 times or fewer in 118 days, about once a week, and the curve has a long tail of people who shop almost daily (0.5% of members have 100 or more receipts). Very few members came only once or twice, which fits a sample of members who were active around the SMS date.
+
+![Members and spend by recency and frequency score](figures/q1_rf_spend.png)
+
+**What it tells us.** RFM scores each member 1 to 5 on recency and frequency. The left grid shows where members sit. The two biggest cells are the recent, frequent members (top right, 49,000) and those who are neither (bottom left, 29,000). The right grid shows average spend, which climbs from about 2,000 to 17,000 across the frequency columns and changes far less down the recency rows. How often someone shops says most about what they spend.
+
 ## Q2: who is drifting away?
 
 ![Members shopping each week](figures/q2_weekly_shoppers.png)
@@ -18,7 +30,7 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 
 ![Retention by card-issue cohort](figures/q2_retention.png)
 
-**What it tells us.** Of members who shopped in the first 28 days, about 91% shopped again in each of the next two 28-day periods, and then 98.7% in the last one. All seven cohorts, from cards issued in 2017 to late 2018, follow the same shape. Older cards hold on a little better: 93% for cards from spring 2017, about 90% for 2018 cards. The climb at the end is the sampling effect from the chart above. Lapsed customers do not come back on their own like that.
+**What it tells us.** Each row is a group of members by the quarter their card was issued; each cell is the share of those active in the first 28 days who shopped again in a later 28-day period. About 91% did in each of the next two periods, then 98.7% in the last one. All seven cohorts, from cards issued in 2017 to late 2018, follow the same shape. Older cards hold on a little better: 93% for cards from spring 2017, about 90% for 2018 cards. The climb at the end is the sampling effect from the chart above. Lapsed customers do not come back on their own like that.
 
 ![Lapsing members by segment](figures/q2_lapsing.png)
 
@@ -55,6 +67,14 @@ Data: X5 RetailHero, 400,162 loyalty members and 8,045,229 receipts from 21 Nove
 ![Lift in the four textbook groups](figures/q4_groups.png)
 
 **What it tells us.** The usual uplift picture splits members into persuadables, sure things, lost causes and "do not disturb". Persuadables (14,234 members) lift 7.0 points, more than twice the sure things. Only 676 members land in "do not disturb", and their interval runs from -9.9 to +5.2, so there is no sign of a group the SMS puts off buying.
+
+![Predicted uplift across members](figures/q4_uplift_hist.png)
+
+**What it tells us.** The model's predictions spread from about -10 to +30 points, with most members between 0 and +5. It expects the SMS to hurt 16% of members (the orange bars). The decile chart above says it is wrong about that: the members it expects to be hurt still bought more when texted. Its high predictions are the useful part; its negative ones are noise.
+
+![SMS lift by recency and frequency score](figures/q4_rf_lift.png)
+
+**What it tells us.** The same RFM grid as in Q1, now coloured by how much the SMS raised the purchase rate in each cell. Members with a frequency score of 1 or 2 gain 3.5 to 5.6 points; frequent, recent members gain about 1 point. The bright corner at the bottom right (+6.2) is a small cell of 3,394 members who used to shop often and have stopped; its interval is wide, so treat it as a lead for a win-back test, not a result. Cells marked * could be zero. Without a model, sorting members from low to high frequency looks like the next best rule, though I have not tested it on profit.
 
 ## Q5: which send list pays?
 

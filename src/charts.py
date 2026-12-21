@@ -6,7 +6,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 
 DATA, OUT = Path("data/powerbi"), Path("reports/figures")
 INK, INK2, GRID, GREY = "#17241D", "#4B5C52", "#E3E8E5", "#9DAAA2"
@@ -14,6 +16,7 @@ GREEN, BLUE, ORANGE, PLUM = "#1A8A5A", "#3C5CC8", "#E0601F", "#A8327F"  # passes
 # one colour per send list, the same in the dashboard (tests/test_powerbi.py checks)
 LISTS = {"Expected profit": GREEN, "Predicted uplift": BLUE, "Longest since last visit": PLUM,
          "Random": GREY, "Biggest spenders": ORANGE}
+RAMP = LinearSegmentedColormap.from_list("green", ["#F1F7F3", "#9FD0B5", "#1A8A5A", "#0B4A30"])  # one hue, light to dark
 SEGMENTS = ["Champions", "Loyal", "New or occasional", "Needs attention", "At risk", "Hibernating"]
 
 
@@ -64,6 +67,21 @@ def forest(ax, labels, mid, low, high, colours):
     ax.grid(axis="x", color=GRID, lw=0.8)
 
 
+def heatmap(ax, grid, fmt, xlabels, ylabels, muted=None):
+    """Grid of cells shaded by value, each labelled. muted: cells marked with * (e.g. interval includes zero)."""
+    im = ax.imshow(grid, cmap=RAMP, aspect="auto")
+    lo, hi = np.nanmin(grid), np.nanmax(grid)
+    for (i, j), v in np.ndenumerate(grid):
+        dark = (v - lo) / (hi - lo) > 0.55  # white text on the darker half of the ramp
+        star = "*" if muted is not None and muted[i, j] else ""
+        ax.text(j, i, fmt(v) + star, ha="center", va="center", fontsize=8.5, color="white" if dark else INK)
+    ax.set_xticks(range(len(xlabels)), xlabels)
+    ax.set_yticks(range(len(ylabels)), ylabels)
+    ax.grid(False)
+    ax.spines[:].set_visible(False)
+    return im
+
+
 # ---- Q1: who brings the money
 def spend_concentration():
     s = read("segments").sort_values("sort")
@@ -81,6 +99,53 @@ def spend_concentration():
     ax.grid(False)
     ax.legend(frameon=False, fontsize=9, loc="lower right")
     save(fig, "q1_spend_concentration.png")
+
+
+def lorenz():
+    d = read("lorenz")
+    at = d.set_index("members_pct").spend_share * 100
+    fig, ax = figure(f"The top 20% of members bring {at[20]:.0f}% of spend, the top half {at[50]:.0f}%",
+                     "Cumulative share of spend, members ordered from the biggest spender down, %")
+    ax.plot(d.members_pct, d.spend_share * 100, color=GREEN, lw=2.6)
+    ax.plot([0, 100], [0, 100], color=GREY, lw=1, ls="--")
+    ax.text(62, 55, "if everyone spent the same", color=INK2, fontsize=9, rotation=33)
+    for p in (20, 50):
+        ax.plot(p, at[p], "o", color=GREEN, ms=7, mec="white", mew=1.5)
+        ax.annotate(f"top {p}%: {at[p]:.0f}% of spend", (p, at[p]), xytext=(8, -16), textcoords="offset points", fontsize=9, color=INK)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 102)
+    fig.subplots_adjust(left=0.08)
+    save(fig, "q1_lorenz.png")
+
+
+def visits_hist():
+    v = read("visits")
+    median = v.visits[v.members.cumsum() >= v.members.sum() / 2].iloc[0]
+    fig, ax = figure(f"Half of members visited {median} times or fewer in 118 days",
+                     "Members by number of receipts in the period; the last bar holds 100 or more")
+    ax.bar(v.visits, v.members / 1000, width=0.85, color=GREEN)
+    ax.axvline(median, color=ORANGE, lw=1.2, ls="--")
+    ax.text(median, v.members.max() / 1000, f"  median {median}", color=INK, fontsize=9, va="top")
+    ax.set_xlabel("receipts per member", fontsize=9.5, color=INK2)
+    ax.set_ylabel("members, thousands", fontsize=9.5, color=INK2)
+    fig.subplots_adjust(left=0.09)
+    save(fig, "q1_visits.png")
+
+
+def rf_spend():
+    rf = read("rf")
+    spend = rf.pivot(index="r_score", columns="f_score", values="avg_spend").sort_index(ascending=False)
+    members = rf.pivot(index="r_score", columns="f_score", values="members").sort_index(ascending=False)
+    fig, axes = figure("Spend follows frequency; recency adds little", "Recency score (rows, 5 = most recent) by frequency score "
+                       "(columns, 5 = most visits)", ncols=2, height=4.6)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.74, bottom=0.12, wspace=0.18)
+    for ax, grid, title, fmt in ((axes[0], members / 1000, "Members, thousands", lambda v: f"{v:.0f}k"),
+                                 (axes[1], spend / 1000, "Average spend per member, thousands", lambda v: f"{v:.1f}k")):
+        heatmap(ax, grid.to_numpy(), fmt, grid.columns, grid.index)
+        ax.set_title(title, fontsize=10.5, loc="left", color=INK)
+        ax.set_xlabel("frequency score", fontsize=9, color=INK2)
+    axes[0].set_ylabel("recency score", fontsize=9, color=INK2)
+    save(fig, "q1_rf_spend.png")
 
 
 # ---- Q2: who is drifting away
@@ -101,17 +166,11 @@ def weekly_shoppers():
 
 def retention():
     r = read("retention")
-    fig, ax = figure("Retention dips to about 90%, then climbs back near 99%",
+    grid = r[r.period > 0].pivot(index="cohort", columns="period", values="retention") * 100
+    fig, ax = figure("Retention dips to about 90%, then climbs back near 99% in every cohort",
                      "Share of each card-issue cohort, active in days 1 to 28, that shopped again in each 28-day period, %")
-    for cohort, g in r.groupby("cohort"):
-        ax.plot(g.period, g.retention * 100, color=GREY, lw=1.2)
-    mean = r.groupby("period").retention.mean() * 100
-    ax.plot(mean.index, mean, color=GREEN, lw=2.8, marker="o", ms=6, label="Average of the 7 cohorts")
-    for p, v in mean.items():
-        ax.text(p, v + 0.6, f"{v:.1f}%", ha="center", fontsize=9, color=INK)
-    ax.set_xticks([0, 1, 2, 3], ["Days 1-28", "29-56", "57-84", "85-112"])
-    ax.set_ylim(85, 101.5)
-    ax.legend(frameon=False, fontsize=9, loc="lower left")
+    heatmap(ax, grid.to_numpy(), lambda v: f"{v:.1f}%", ["Days 29-56", "57-84", "85-112"], grid.index)
+    ax.set_ylabel("Card issued", color=INK2, fontsize=9.5)
     save(fig, "q2_retention.png")
 
 
@@ -220,6 +279,32 @@ def groups():
     save(fig, "q4_groups.png")
 
 
+def rf_lift():
+    rf = read("rf")
+    lift = rf.pivot(index="r_score", columns="f_score", values="lift").sort_index(ascending=False)
+    unsure = (rf.pivot(index="r_score", columns="f_score", values="low").sort_index(ascending=False) <= 0).to_numpy()
+    fig, ax = figure("The SMS moves infrequent members most; frequent, recent ones barely move",
+                     "SMS lift in points by recency and frequency score. * the 95% interval includes zero")
+    heatmap(ax, lift.to_numpy(), lambda v: f"{v:+.1f}", lift.columns, lift.index, muted=unsure)
+    ax.set_xlabel("frequency score (5 = most visits)", fontsize=9.5, color=INK2)
+    ax.set_ylabel("recency score (5 = most recent)", fontsize=9.5, color=INK2)
+    fig.subplots_adjust(left=0.12)
+    save(fig, "q4_rf_lift.png")
+
+
+def uplift_hist():
+    u = read("uplift_hist")
+    negative = u[u.uplift_from < 0].members.sum() / u.members.sum() * 100
+    fig, ax = figure(f"The model expects the SMS to hurt {negative:.0f}% of members; the test says it does not",
+                     "Members by predicted uplift, 1-point bins; the end bars hold everything beyond -10 and +30")
+    ax.bar(u.uplift_from + 0.5, u.members / 1000, width=0.9, color=[ORANGE if x < 0 else GREEN for x in u.uplift_from])
+    ax.axvline(0, color=INK, lw=0.8)
+    ax.set_xlabel("predicted uplift, points", fontsize=9.5, color=INK2)
+    ax.set_ylabel("members, thousands", fontsize=9.5, color=INK2)
+    fig.subplots_adjust(left=0.09)
+    save(fig, "q4_uplift_hist.png")
+
+
 # ---- Q5: which list pays
 def break_even():
     d = read("profit_grid")
@@ -256,8 +341,9 @@ def profit_by_budget():
     save(fig, "q5_profit_by_budget.png")
 
 
-CHARTS = [spend_concentration, weekly_shoppers, retention, lapsing, balance, test_result, rate_by_segment,
-          lift_by_segment, deciles, gain, groups, break_even, profit_by_budget]
+CHARTS = [spend_concentration, lorenz, visits_hist, rf_spend, weekly_shoppers, retention, lapsing,
+          balance, test_result, rate_by_segment, lift_by_segment, deciles, uplift_hist, gain, groups, rf_lift,
+          break_even, profit_by_budget]
 
 if __name__ == "__main__":
     for chart in CHARTS:
