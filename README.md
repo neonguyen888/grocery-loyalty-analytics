@@ -97,6 +97,8 @@ X5 CSVs (620 MB gzip) ─► load_postgres.py ─► raw schema ─► dbt stagi
 | `mart_client_rfm` | member, scored 1 to 5 on recency, frequency and spend, with a segment | 400,162 |
 | `mart_retention_cohort` | card-issue quarter and 28-day period | 28 |
 
+Columns, tests and lineage for every model are on the [dbt docs site](https://neonguyen888.github.io/grocery-loyalty-analytics/). CI rebuilds it on every push to main.
+
 ### Methods
 
 - Experiment checks: a sample ratio mismatch test on the 50/50 split, and standardised mean differences on six pre-send features.

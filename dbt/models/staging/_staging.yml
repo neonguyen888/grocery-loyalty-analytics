@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: stg_clients
+    description: One row per loyalty member. Renamed columns, impossible ages set to null.
     columns:
       - name: client_id
         tests: [unique, not_null]
@@ -11,6 +12,7 @@ models:
               arguments:
                 values: ['F', 'M', 'U']
   - name: stg_uplift_train
+    description: One row per member in the SMS test, with the group they were in and whether they bought after.
     columns:
       - name: client_id
         tests:
@@ -31,6 +33,7 @@ models:
               arguments:
                 values: [0, 1]
   - name: stg_purchases
+    description: One row per product line in a receipt. Receipt-level fields repeat on every line.
     columns:
       - name: transaction_id
         tests: [not_null]

@@ -13,6 +13,7 @@ models:
                 to: ref('dim_client')
                 field: client_id
   - name: dim_client
+    description: One row per loyalty member, with first and last purchase, receipt count and lifetime spend.
     columns:
       - name: client_id
         tests: [unique, not_null]
