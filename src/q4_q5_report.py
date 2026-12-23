@@ -177,8 +177,8 @@ def main() -> None:
         f"The top decile lifts {100 * deciles.lift[0]:.1f} points, {deciles.lift[0] / low_lift['diff']:.1f} times the "
         f"bottom two ({100 * low_lift['diff']:.1f} points, 95% CI {100 * low_lift['low']:.1f} to "
         f"{100 * low_lift['high']:.1f}). "
-        + ("The model expects the SMS to hurt part of that bottom group, and the data does not back it up: "
-           "they still buy more when texted." if low_lift["low"] > 0 else
+        + ("The model expects the SMS to hurt part of that bottom group, but as a whole the group "
+           "still buys more when texted." if low_lift["low"] > 0 else
            "The bottom two show no clear lift."),
         "",
         "Qini coefficient (how well a ranking puts the clients the SMS moves first; random order scores 0):",
@@ -219,16 +219,16 @@ def main() -> None:
         "",
         *budget_table(0.05),
         "",
-        "The 30% budget and the 5% offer were picked before any result was in. The expected-profit list was not: I "
-        "added it after a first run showed that ranking on uplift alone ignores how much a client spends. Treat its "
-        "lead as something to confirm on a new campaign.",
+        "I picked the 30% budget and the 5% offer before any result was in. I added the expected-profit list later, "
+        "after a first run showed that ranking on uplift alone ignores how much a client spends, so its lead needs "
+        "confirming on a new campaign.",
         "",
         f"The models overstate profit. They expect {len(picked):,} clients ({pct(len(picked) / len(df))}) to pay for "
         f"their own text with no offer, and {money(expected[expected > 0].sum())} in total; those clients brought "
         f"{money(profit(picked, 0.0))}.",
         "",
-        "The bootstrap resamples clients 200 times with their scores fixed. It covers noise in measuring each list, "
-        "and leaves out noise in fitting the models.",
+        "The bootstrap resamples clients 200 times with their scores fixed. The intervals cover noise in measuring each list, "
+        "but not noise in fitting the models.",
     ]
     out = Path("reports/q4_q5_findings.md")
     out.write_text("\n".join(lines) + "\n")

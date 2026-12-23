@@ -116,7 +116,7 @@ def main() -> None:
         "Retention climbs back in the last period, and weekly shoppers rise toward the end of the data. "
         "Lapsed customers do not come back on their own like that, so the likely cause is the sample: if X5 "
         "shared only clients who were eligible for the SMS, it would favour people still shopping near the send "
-        "date. Read these numbers as drop-off among active clients. They say little about churn across the whole "
+        "date. So these numbers show drop-off among active clients and say little about churn across the whole "
         "loyalty base. The dip in week 6 is the New Year holiday.",
         "",
         "## Q3: did the SMS work on average?",
@@ -134,8 +134,8 @@ def main() -> None:
         f"- CUPED, using visits before the SMS: {100 * adj['diff']:.2f} points "
         f"(95% CI {100 * adj['low']:.2f} to {100 * adj['high']:.2f}). The interval is "
         f"{pct(1 - adj['se'] / raw['se'])} narrower and the estimate barely moves, as it should when the split is random.",
-        f"- On average, {1 / raw['diff']:.0f} texts buy one extra purchasing client. The rest went to people "
-        "whose behaviour the SMS did not change.",
+        f"- On average, {1 / raw['diff']:.0f} texts bring in one extra buyer. The rest go to people "
+        "whose behaviour the SMS does not change.",
         "",
         "Lift by RFM segment, a first look at Q4:",
         "",
@@ -144,7 +144,7 @@ def main() -> None:
         *[f"| {r.segment} | {r.clients:,} | {pct(r.control_rate)} | {pct(r.sms_rate)} | {100 * r.lift:+.2f} pts "
           f"| {100 * r.low:+.2f} to {100 * r.high:+.2f} |" for r in by_seg.itertuples()],
         "",
-        f"Champions, the list a 'text our best customers' campaign would pick first, gain the least: "
+        f"A campaign aimed at the best customers would text Champions first, but they gain the least: "
         f"{pct(champ.control_rate)} of them buy without the SMS, so it adds {100 * champ.lift:.2f} points. Hibernating clients "
         f"gain {hib.lift / champ.lift:.1f} times as much per text, and the two intervals "
         f"{'overlap' if overlap else 'do not overlap'}. "

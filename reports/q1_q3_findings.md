@@ -39,7 +39,7 @@ Retention by card-issue quarter: of the clients who shopped in the first 28 days
 | 2018 Q3 | 100.0% | 90.1% | 89.6% | 98.6% |
 | 2018 Q4 | 100.0% | 90.6% | 89.8% | 98.7% |
 
-Retention climbs back in the last period, and weekly shoppers rise toward the end of the data. Lapsed customers do not come back on their own like that, so the likely cause is the sample: if X5 shared only clients who were eligible for the SMS, it would favour people still shopping near the send date. Read these numbers as drop-off among active clients. They say little about churn across the whole loyalty base. The dip in week 6 is the New Year holiday.
+Retention climbs back in the last period, and weekly shoppers rise toward the end of the data. Lapsed customers do not come back on their own like that, so the likely cause is the sample: if X5 shared only clients who were eligible for the SMS, it would favour people still shopping near the send date. So these numbers show drop-off among active clients and say little about churn across the whole loyalty base. The dip in week 6 is the New Year holiday.
 
 ## Q3: did the SMS work on average?
 
@@ -52,7 +52,7 @@ The split passed the randomisation checks in the data check report (SRM p = 0.86
 
 - The SMS raised the purchase rate by 3.32 points (95% CI 2.90 to 3.75, p = 5.8e-53), a 5.5% relative lift.
 - CUPED, using visits before the SMS: 3.20 points (95% CI 2.80 to 3.59). The interval is 6.6% narrower and the estimate barely moves, as it should when the split is random.
-- On average, 30 texts buy one extra purchasing client. The rest went to people whose behaviour the SMS did not change.
+- On average, 30 texts bring in one extra buyer. The rest go to people whose behaviour the SMS does not change.
 
 Lift by RFM segment, a first look at Q4:
 
@@ -65,4 +65,4 @@ Lift by RFM segment, a first look at Q4:
 | Loyal | 37,174 | 68.8% | 71.7% | +2.93 pts | +2.00 to +3.85 |
 | Champions | 57,889 | 86.7% | 88.4% | +1.68 pts | +1.14 to +2.22 |
 
-Champions, the list a 'text our best customers' campaign would pick first, gain the least: 86.7% of them buy without the SMS, so it adds 1.68 points. Hibernating clients gain 2.7 times as much per text, and the two intervals do not overlap. Neighbouring segments do overlap, so the full ranking waits for the uplift model in Q4.
+A campaign aimed at the best customers would text Champions first, but they gain the least: 86.7% of them buy without the SMS, so it adds 1.68 points. Hibernating clients gain 2.7 times as much per text, and the two intervals do not overlap. Neighbouring segments do overlap, so the full ranking waits for the uplift model in Q4.

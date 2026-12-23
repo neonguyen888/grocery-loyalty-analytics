@@ -21,7 +21,7 @@ Lift by decile of predicted uplift (decile 1 = highest predicted):
 | 9 | -0.2 | 69.5% | 71.6% | +2.1 (+0.8 to +3.4) |
 | 10 | -2.2 | 56.7% | 59.3% | +2.6 (+1.2 to +3.9) |
 
-The top decile lifts 8.6 points, 3.5 times the bottom two (2.5 points, 95% CI 1.6 to 3.4). The model expects the SMS to hurt part of that bottom group, and the data does not back it up: they still buy more when texted.
+The top decile lifts 8.6 points, 3.5 times the bottom two (2.5 points, 95% CI 1.6 to 3.4). The model expects the SMS to hurt part of that bottom group, but as a whole the group still buys more when texted.
 
 Qini coefficient (how well a ranking puts the clients the SMS moves first; random order scores 0):
 
@@ -70,8 +70,8 @@ Texting 30% of clients, offer worth 5% of the basket:
 | Random | -781k (-820k to -739k) | 458k (402k to 515k) |
 | Biggest spenders | -1,427k (-1,527k to -1,334k) | 1,104k (989k to 1,219k) |
 
-The 30% budget and the 5% offer were picked before any result was in. The expected-profit list was not: I added it after a first run showed that ranking on uplift alone ignores how much a client spends. Treat its lead as something to confirm on a new campaign.
+I picked the 30% budget and the 5% offer before any result was in. I added the expected-profit list later, after a first run showed that ranking on uplift alone ignores how much a client spends, so its lead needs confirming on a new campaign.
 
 The models overstate profit. They expect 106,934 clients (53.5%) to pay for their own text with no offer, and 507k in total; those clients brought 366k.
 
-The bootstrap resamples clients 200 times with their scores fixed. It covers noise in measuring each list, and leaves out noise in fitting the models.
+The bootstrap resamples clients 200 times with their scores fixed. The intervals cover noise in measuring each list, but not noise in fitting the models.
