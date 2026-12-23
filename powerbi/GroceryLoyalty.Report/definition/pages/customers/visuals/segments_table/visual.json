@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "segments_table",
   "position": {
-    "x": 644,
+    "x": 694,
     "y": 246,
     "z": 3600,
     "height": 186.0,
-    "width": 602,
+    "width": 552,
     "tabOrder": 3600
   },
   "visual": {
@@ -43,7 +43,8 @@
               },
               "queryRef": "Segments.Segment members",
               "nativeQueryRef": "Segment members",
-              "active": true
+              "active": true,
+              "displayName": "Members"
             },
             {
               "field": {
@@ -58,6 +59,7 @@
               },
               "queryRef": "measures_calc.Spend Share",
               "nativeQueryRef": "Spend Share",
+              "displayName": "Spend share",
               "active": true
             },
             {

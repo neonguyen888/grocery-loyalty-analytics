@@ -3,7 +3,7 @@
   "name": "retention_why",
   "position": {
     "x": 740.0,
-    "y": 646.0,
+    "y": 648.0,
     "z": 4300,
     "height": 38,
     "width": 506.0,
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Days 85 to 112 look high, probably because the data keeps members active near the SMS date.",
+                    "value": "Days 85 to 112 look high, probably because the data keeps members active near the SMS.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

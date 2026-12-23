@@ -136,6 +136,13 @@
                   "Value": "'Segoe UI Semibold'"
                 }
               }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000D"
+                }
+              }
             }
           }
         }

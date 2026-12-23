@@ -73,7 +73,8 @@
               },
               "queryRef": "Segments.Segment lift value",
               "nativeQueryRef": "Segment lift value",
-              "active": true
+              "active": true,
+              "displayName": "Lift (pts)"
             },
             {
               "field": {
@@ -88,7 +89,8 @@
               },
               "queryRef": "Segments.Lift 95% CI",
               "nativeQueryRef": "Lift 95% CI",
-              "active": true
+              "active": true,
+              "displayName": "95% CI"
             }
           ]
         }

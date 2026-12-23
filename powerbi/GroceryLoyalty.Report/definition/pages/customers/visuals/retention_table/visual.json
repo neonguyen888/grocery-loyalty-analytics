@@ -3,9 +3,9 @@
   "name": "retention_table",
   "position": {
     "x": 740.0,
-    "y": 488.0,
+    "y": 484.0,
     "z": 4200,
-    "height": 158.0,
+    "height": 166.0,
     "width": 506.0,
     "tabOrder": 4200
   },
@@ -242,7 +242,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             },

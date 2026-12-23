@@ -128,6 +128,10 @@ def add_measures(m: Table) -> None:
                              ("Segment SMS Rate", "SMS rate", "Texted")]:
         m.measure(name, f"MAX('Segments'[{col}])", "0.0" if "Lift" in name else "0%", F)
         label(name, shown)
+    label(("Segments", "Segment members"), "Members")
+    label(("Segments", "Segment lift value"), "Lift (pts)")
+    label(("Segments", "Lift 95% CI"), "95% CI")
+    label("Spend Share", "Spend share")
     m.measure("Segment Bar Colour", f"""IF(SELECTEDVALUE('Segments'[Segment]) = "Champions", "{C['orange']}", "{C['green']}")""", None, F,
               "Orange marks the best customers, who gain the least.")
 
@@ -235,6 +239,7 @@ def build_pages() -> list[Page]:
         ("4. Hold back a random group in the next campaign, to check the model on fresh data.", 10.5, C["ink2"], FONT)])
 
     # ---- 2. customers: spend, segments, visits, retention
+    left, right_x, right = 480, X0 + 480 + GAP, CONTENT_W - 480 - GAP  # wide enough for the donut's legend
     half_h, half_w = (full - GAP) / 2, (CONTENT_W - GAP) / 2
     low_y, right2 = PANEL_Y + half_h + GAP, X0 + half_w + GAP
     p = page("customers", [(X0, PANEL_Y, left, half_h), (right_x, PANEL_Y, right, half_h), (X0, low_y, half_w, half_h), (right2, low_y, half_w, half_h)],
@@ -249,12 +254,12 @@ def build_pages() -> list[Page]:
              ("Segments", "Lapsing share")], sort=("Segments", "Segment"), size=10, row_padding=2)
     panel_title(p, "weekly", X0, low_y, half_w, "Members shopping each week", "The dip is New Year")
     p.line_chart("weekly_chart", X0 + 8, low_y + 36, half_w - 16, half_h - 42, ("Weekly", "Week"), ["Weekly Shoppers"],
-                 {"Weekly Shoppers": {"colour": C["green"], "width": 3}}, legend=False, y_start=0)
+                 {"Weekly Shoppers": {"colour": C["green"], "width": 3}}, legend=False, y_start=0, units=1000)
     panel_title(p, "retention", right2, low_y, half_w, "Still shopping, by card issue date", "Of members active in days 1 to 28")
-    p.table("retention_table", right2 + 10, low_y + 38, half_w - 20, half_h - 72,
-            [("Retention", "Card issued"), "Days 29 to 56", "Days 57 to 84", "Days 85 to 112"], sort=("Retention", "Card issued"), size=9, row_padding=1)
-    p.label("retention_why", right2 + 10, low_y + half_h - 34, half_w - 20, 30,
-            [("Days 85 to 112 look high, probably because the data keeps members active near the SMS date.", 9, C["orange"], FONT)])
+    p.table("retention_table", right2 + 10, low_y + 34, half_w - 20, half_h - 64,
+            [("Retention", "Card issued"), "Days 29 to 56", "Days 57 to 84", "Days 85 to 112"], sort=("Retention", "Card issued"), size=9, row_padding=0)
+    p.label("retention_why", right2 + 10, low_y + half_h - 32, half_w - 20, 30,
+            [("Days 85 to 112 look high, probably because the data keeps members active near the SMS.", 9, C["orange"], FONT)])
 
     # ---- 3. the SMS test
     p = page("test", [(X0, PANEL_Y, half_w, full), (right2, PANEL_Y, half_w, half_h), (right2, low_y, half_w, half_h)],
@@ -290,7 +295,8 @@ def build_pages() -> list[Page]:
                   for n, c in LISTS.items()}, y_start=0)
     panel_title(p, "groups", X0, low_y2, CONTENT_W, "The four textbook groups", "Only 676 members look put off, and their interval includes zero")
     p.table("groups_table", X0 + 10, low_y2 + 36, CONTENT_W - 20, PANEL_BOTTOM - low_y2 - 40,
-            [("Groups", c) for c in ("Group", "Group clients", "Bought without SMS", "Bought with SMS", "Lift (pts)", "95% CI")], size=10, row_padding=1)
+            [("Groups", c) for c in ("Group", "Group clients", "Bought without SMS", "Bought with SMS", "Lift (pts)", "95% CI")],
+            sort=("Groups", "Group clients"), descending=True, size=10, row_padding=1)
 
     # ---- 5. budget simulator
     strip, kpi_y = 60, TILE_Y + 60 + GAP
@@ -304,11 +310,12 @@ def build_pages() -> list[Page]:
     kpis(p, [(n, f"Chosen Profit, {n}", "Budget Caption") for n in ("Expected profit", "Longest since last visit", "Random", "Biggest spenders")], y=kpi_y, kind="tile_best")
     panel_title(p, "lists", X0, main_y, half_w, "Profit by send list", "At the choice above")
     p.bar_chart("lists_bars", X0 + 8, main_y + 38, half_w - 16, PANEL_BOTTOM - main_y - 46, ("Profit Grid", "Send list"), "Profit at Choice",
-                colour_measure="List Colour")
+                colour_measure="List Colour", units=1000)
     panel_title(p, "curve", right2, main_y, half_w, "Profit by share of members texted", "At the chosen offer")
     p.line_chart("curve_chart", right2 + 8, main_y + 38, half_w - 16, PANEL_BOTTOM - main_y - 46, ("Profit Grid", "Members texted (%)"),
                  [f"Profit, {n}" for n in LISTS], {f"Profit, {n}": {"colour": c, "width": 3 if n == "Expected profit" else 2,
-                                                                  "dash": "dashed" if n == "Random" else "solid"} for n, c in LISTS.items()})
+                                                                  "dash": "dashed" if n == "Random" else "solid"} for n, c in LISTS.items()},
+                 units=1000, legend_size=8)
     return pages
 
 

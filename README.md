@@ -57,7 +57,15 @@ What I would tell the CRM team:
 
 ## Power BI dashboard
 
-Five pages: overview, customers, the SMS test, who to text, and a budget page where you pick the share of members texted and the cost of the offer. It is saved as a Power BI Project, so the model, the DAX and every visual are text files in this repository, and it reads the aggregate CSVs in `data/powerbi` straight from GitHub. [How to open it and the numbers it should show](powerbi/README.md).
+Five pages: overview, customers, the SMS test, who to text, and a budget page where you pick the share of members texted and the cost of the offer. It is saved as a Power BI Project, so the model, the DAX and every visual are text files in this repository, and it reads the aggregate CSVs in `data/powerbi` straight from GitHub. [All five pages, how to open it and the numbers it should show](powerbi/README.md).
+
+The overview page shows what the SMS changed, which segments it moved most, and what I would do next.
+
+![Overview page of the Power BI dashboard](powerbi/screenshots/1_overview.png)
+
+The budget page compares the profit of each send list, here for 30% of members texted and no offer.
+
+![Budget page of the Power BI dashboard](powerbi/screenshots/5_budget.png)
 
 ## Can this data answer the question?
 

@@ -244,7 +244,7 @@ def cref(table, col):
     return {"Column": {"Expression": {"SourceRef": {"Entity": table}}, "Property": col}}
 
 
-DISPLAY: dict[str, str] = {}  # measure name -> label on charts, filled in by build_pbip.py
+DISPLAY: dict = {}  # measure name, or (table, column) -> label on the page, filled in by build_pbip.py
 
 
 def proj_m(name):
@@ -255,7 +255,10 @@ def proj_m(name):
 
 
 def proj_c(table, col):
-    return {"field": cref(table, col), "queryRef": f"{table}.{col}", "nativeQueryRef": col, "active": True}
+    p = {"field": cref(table, col), "queryRef": f"{table}.{col}", "nativeQueryRef": col, "active": True}
+    if (table, col) in DISPLAY:
+        p["displayName"] = DISPLAY[table, col]
+    return p
 
 
 def props(**kw) -> list:
@@ -348,13 +351,13 @@ class Page:
                       "sortDefinition": {"sort": [{"field": cref(table, col), "direction": "Ascending"}], "isDefaultSort": True}},
             "objects": objects, "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def line_chart(self, vname, x, y, w, h, category, measures, styles, legend=True, y_start=None):
-        """One line per measure; styles: {measure: dict(colour, width, dash)}."""
+    def line_chart(self, vname, x, y, w, h, category, measures, styles, legend=True, y_start=None, units=None, legend_size=9):
+        """One line per measure; styles: {measure: dict(colour, width, dash)}. units=1000 shows the axis in K."""
         objects = {
             "dataPoint": [series(f"measures_calc.{m}", fill=colour(styles[m]["colour"])) for m in measures],
             "lineStyles": [series(f"measures_calc.{m}", strokeWidth=num(styles[m].get("width", 2)),
                                   lineStyle=text(styles[m].get("dash", "solid")), showMarker=boolean(False)) for m in measures],
-            "legend": props(show=boolean(legend), position=text("Top"), labelColor=colour(C["ink2"]), fontSize=num(9), showTitle=boolean(False)),
+            "legend": props(show=boolean(legend), position=text("Top"), labelColor=colour(C["ink2"]), fontSize=num(legend_size), showTitle=boolean(False)),
             "categoryAxis": props(axisType=text("Scalar"), labelColor=colour(C["ink3"]), fontSize=num(9),
                                   showAxisTitle=boolean(False), gridlineShow=boolean(False)),
             "valueAxis": props(labelColor=colour(C["ink3"]), fontSize=num(9), showAxisTitle=boolean(False),
@@ -362,6 +365,8 @@ class Page:
         }
         if y_start is not None:
             objects["valueAxis"][0]["properties"]["start"] = num(y_start)
+        if units:
+            objects["valueAxis"][0]["properties"]["labelDisplayUnits"] = num(units)
         self.add(vname, x, y, w, h, {
             "visualType": "lineChart",
             "query": {"queryState": {"Category": {"projections": [proj_c(*category)]},
@@ -369,8 +374,9 @@ class Page:
                       "sortDefinition": {"sort": [{"field": cref(*category), "direction": "Ascending"}], "isDefaultSort": True}},
             "objects": objects, "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def bar_chart(self, vname, x, y, w, h, category, measure, colour_measure):
-        """Horizontal bars, largest first, each coloured by colour_measure (a hex code per bar)."""
+    def bar_chart(self, vname, x, y, w, h, category, measure, colour_measure, units=None):
+        """Horizontal bars, largest first, each coloured by colour_measure (a hex code per bar). units=1000 labels them in K."""
+        scale = {"labelDisplayUnits": num(units)} if units else {}
         dp = {"properties": {"fill": measure_colour(colour_measure)}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}
         self.add(vname, x, y, w, h, {
             "visualType": "clusteredBarChart",
@@ -378,7 +384,7 @@ class Page:
                       "sortDefinition": {"sort": [{"field": mref(measure), "direction": "Descending"}]}},
             "objects": {
                 "dataPoint": [dp],
-                "labels": props(show=boolean(True), color=colour(C["ink"]), fontSize=num(10), fontFamily=text(FONT_SEMI)),
+                "labels": props(show=boolean(True), color=colour(C["ink"]), fontSize=num(10), fontFamily=text(FONT_SEMI), **scale),
                 "valueAxis": props(show=boolean(False), gridlineShow=boolean(False)),
                 # maxMarginFactor: room for the category names (default 25%), so long names aren't cut
                 "categoryAxis": props(labelColor=colour(C["ink2"]), fontSize=num(10), showAxisTitle=boolean(False),
@@ -416,11 +422,12 @@ class Page:
                 "legend": props(show=boolean(True), position=text("Top"), labelColor=colour(C["ink2"]), fontSize=num(9), showTitle=boolean(False)),
                 "valueAxis": props(labelColor=colour(C["ink3"]), fontSize=num(9), showAxisTitle=boolean(False),
                                    gridlineColor=colour(C["grid"]), gridlineStyle=text("solid")),
-                "categoryAxis": props(labelColor=colour(C["ink2"]), fontSize=num(9), showAxisTitle=boolean(False)),
+                # Categorical, so a numeric category such as the decile shows every value
+                "categoryAxis": props(axisType=text("Categorical"), labelColor=colour(C["ink2"]), fontSize=num(9), showAxisTitle=boolean(False)),
             },
             "visualContainerObjects": NO_CHROME, "drillFilterOtherVisuals": True})
 
-    def table(self, vname, x, y, w, h, fields, sort=None, size=10, row_padding=5):
+    def table(self, vname, x, y, w, h, fields, sort=None, size=10, row_padding=5, descending=False):
         """Fields are (table, column) pairs or measure names."""
         projections = [proj_c(*f) if isinstance(f, tuple) else proj_m(f) for f in fields]
         # In a table every field shares one role; Power BI shows only the "active" ones
@@ -429,7 +436,8 @@ class Page:
             pr["active"] = True
         query = {"queryState": {"Values": {"projections": projections}}}
         if sort:
-            query["sortDefinition"] = {"sort": [{"field": cref(*sort), "direction": "Ascending"}], "isDefaultSort": True}
+            query["sortDefinition"] = {"sort": [{"field": cref(*sort), "direction": "Descending" if descending else "Ascending"}],
+                                       "isDefaultSort": not descending}
         self.add(vname, x, y, w, h, {
             "visualType": "tableEx", "query": query,
             "objects": {

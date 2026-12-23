@@ -8,6 +8,38 @@
 | Who to text | Who does the SMS move? | |
 | Budget | Which send list pays? | Share of members texted (10% to 100%), cost of the offer (0% to 5%) |
 
+## Pages
+
+### Overview
+
+What the SMS changed, which segments it moved most, and what I would do next.
+
+![Overview page](screenshots/1_overview.png)
+
+### Customers
+
+How spend splits across the segments, how many members shop each week, and how many keep coming back.
+
+![Customers page](screenshots/2_customers.png)
+
+### SMS test
+
+Purchase rates with and without the SMS, and a check that the two groups were alike before it was sent.
+
+![SMS test page](screenshots/3_sms_test.png)
+
+### Who to text
+
+How well the model's ranking finds the members the SMS moves, compared with simpler ways of choosing them.
+
+![Who to text page](screenshots/4_who_to_text.png)
+
+### Budget
+
+The profit of each send list at the share of members and offer you pick, here 30% and no offer.
+
+![Budget page](screenshots/5_budget.png)
+
 ## Open it
 
 Needs Power BI Desktop, 2025 or later, on Windows.
